@@ -379,12 +379,12 @@ dialog::backdrop { background: #0005; }
 .atlas-node:hover, .atlas-node[aria-pressed="true"], .atlas-node:focus-visible { outline: 2px solid var(--node-color); outline-offset: 4px; z-index: 2; }
 .atlas-node[aria-pressed="true"] span { color: var(--text); font-weight: 700; }
 .atlas-world .is-dimmed { opacity: .25; }
-.atlas-local .atlas-node { width: 240px; height: 70px; border: 1px solid var(--node-color); border-radius: 14px; background: var(--surface); }
-.atlas-local .atlas-node::before { display: none; }
+.atlas-local-cards .atlas-node { width: 240px; height: 70px; border: 1px solid var(--node-color); border-radius: 14px; background: var(--surface); }
+.atlas-local-cards .atlas-node::before { display: none; }
 .atlas-world[data-compact="true"]:not(.atlas-local) .atlas-scaffold:not(:hover):not([aria-pressed="true"]) span,
 .atlas-world[data-compact="true"]:not(.atlas-local) .atlas-compound:not(:hover):not([aria-pressed="true"]) span { display: none; }
-.atlas-local .atlas-node span { position: static; display: block; transform: none; font-size: max(22px, calc(12px / var(--atlas-scale))); white-space: normal; color: var(--text); padding: 8px; }
-.atlas-local .atlas-node[aria-pressed="true"] { background: var(--accent-light); }
+.atlas-local-cards .atlas-node span { position: static; display: block; transform: none; font-size: max(22px, calc(12px / var(--atlas-scale))); white-space: normal; color: var(--text); padding: 8px; }
+.atlas-local-cards .atlas-node[aria-pressed="true"] { background: var(--accent-light); }
 .atlas-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 14px; color: var(--muted); font-size: 12px; }
 .atlas-detail { padding: 24px; border-left: 1px solid var(--line); overflow-wrap: anywhere; font-size: 14px; }
 .atlas-detail h2 { font-size: 24px; margin-bottom: 12px; }
@@ -401,3 +401,32 @@ dialog::backdrop { background: #0005; }
   .atlas-structure { max-width: 300px; }
   #atlas-viewport { height: 400px; }
 }
+
+/* Expanded catalog: keep metadata and long class lists contained. */
+.atlas-children { max-height: 300px; overflow-y: auto; padding-right: 8px; }
+.atlas-properties { display: grid; grid-template-columns: 1fr; gap: 4px; margin: 20px 0; }
+.atlas-properties dt { color: var(--muted); font-size: 12px; }
+.atlas-properties dd { margin: 0 0 8px; }
+.atlas-smiles { display: block; font-size: 11px; overflow-wrap: anywhere; margin: 12px 0; }
+.atlas-result-count { flex-basis: 100%; margin: 0; font-size: 13px; color: var(--muted); }
+.atlas-world[data-dense="true"][data-level="families"] .atlas-node:not(:hover):not(:focus-visible):not([aria-pressed="true"]) span { display: none; }
+.atlas-node span { max-width: max(180px, calc(110px / var(--atlas-scale))); white-space: normal; text-align: center; width: max-content; }
+/* Header: dedicated brand row and evenly spaced navigation, never an orphan link. */
+.header-inner { grid-template-columns: minmax(0, 1fr) 96px; gap: 12px 24px; padding-top: 16px; padding-bottom: 12px; }
+.header-controls { grid-column: 2; }
+#main-navigation { grid-column: 1 / -1; grid-row: 2; position: static; padding: 10px 0 0; max-height: none; overflow: visible; border-top: 1px solid var(--soft-line); display: none; }
+.menu-open #main-navigation { display: block; }
+.navigation-links { display: grid; grid-template-columns: repeat(10, auto); align-items: center; justify-content: space-between; gap: 8px 18px; padding: 0; transform: none; transition: none; }
+.nav-item { padding: 10px 0; font-size: 14px; }
+.category-sidebar { top: 160px; }
+@media (max-width: 1100px) {
+  .navigation-links { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px 12px; }
+}
+@media (max-width: 700px) {
+  .header-inner { padding: 12px 20px; gap: 10px; }
+  .navigation-links { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 10px; }
+  #main-navigation { max-height: 50dvh; overflow-y: auto; }
+  .nav-item { padding: 10px 4px; }
+}
+
+.atlas-node span small { display: block; font-size: .85em; font-weight: 400; margin-top: 3px; color: var(--muted); }

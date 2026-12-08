@@ -8,7 +8,7 @@ const naturalAtlasNodes = [
     "name": "Alkaloids",
     "kind": "family",
     "color": "#8070b8",
-    "description": "Nitrogen-containing natural products. This sample focuses on monoterpene indole alkaloids.",
+    "description": "Nitrogen-containing natural products. Includes monoterpene indole alkaloids and additional database-classified groups.",
     "x": 250,
     "y": 62
   },
@@ -19,7 +19,7 @@ const naturalAtlasNodes = [
     "parent": "alkaloids",
     "x": 105,
     "y": 160,
-    "description": "A representative structural group within alkaloids. Only one example is included in this starter atlas."
+    "description": "A representative structural group within alkaloids. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-aspidosperma",
@@ -40,7 +40,7 @@ const naturalAtlasNodes = [
     "parent": "alkaloids",
     "x": 250,
     "y": 160,
-    "description": "A representative structural group within alkaloids. Only one example is included in this starter atlas."
+    "description": "A representative structural group within alkaloids. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-iboga",
@@ -61,7 +61,7 @@ const naturalAtlasNodes = [
     "parent": "alkaloids",
     "x": 395,
     "y": 160,
-    "description": "A representative structural group within alkaloids. Only one example is included in this starter atlas."
+    "description": "A representative structural group within alkaloids. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-sarpagine",
@@ -91,7 +91,7 @@ const naturalAtlasNodes = [
     "parent": "terpenoids",
     "x": 645,
     "y": 160,
-    "description": "A representative structural group within terpenoids. Only one example is included in this starter atlas."
+    "description": "A representative structural group within terpenoids. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-taxane",
@@ -112,7 +112,7 @@ const naturalAtlasNodes = [
     "parent": "terpenoids",
     "x": 845,
     "y": 160,
-    "description": "A representative structural group within terpenoids. Only one example is included in this starter atlas."
+    "description": "A representative structural group within terpenoids. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-steroid",
@@ -142,7 +142,7 @@ const naturalAtlasNodes = [
     "parent": "polyketides",
     "x": 1135,
     "y": 160,
-    "description": "A representative structural group within polyketides. Only one example is included in this starter atlas."
+    "description": "A representative structural group within polyketides. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-macrolide",
@@ -163,7 +163,7 @@ const naturalAtlasNodes = [
     "parent": "polyketides",
     "x": 1335,
     "y": 160,
-    "description": "A representative structural group within polyketides. Only one example is included in this starter atlas."
+    "description": "A representative structural group within polyketides. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-tetracycline",
@@ -193,7 +193,7 @@ const naturalAtlasNodes = [
     "parent": "phenolics",
     "x": 155,
     "y": 580,
-    "description": "A representative structural group within phenolics. Only one example is included in this starter atlas."
+    "description": "A representative structural group within phenolics. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-flavonoid",
@@ -214,7 +214,7 @@ const naturalAtlasNodes = [
     "parent": "phenolics",
     "x": 355,
     "y": 580,
-    "description": "A representative structural group within phenolics. Only one example is included in this starter atlas."
+    "description": "A representative structural group within phenolics. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-stilbene",
@@ -244,7 +244,7 @@ const naturalAtlasNodes = [
     "parent": "peptides",
     "x": 645,
     "y": 580,
-    "description": "A representative structural group within peptides. Only one example is included in this starter atlas."
+    "description": "A representative structural group within peptides. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-cyclic-peptide",
@@ -265,7 +265,7 @@ const naturalAtlasNodes = [
     "parent": "peptides",
     "x": 845,
     "y": 580,
-    "description": "A representative structural group within peptides. Only one example is included in this starter atlas."
+    "description": "A representative structural group within peptides. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-linear-peptide",
@@ -295,7 +295,7 @@ const naturalAtlasNodes = [
     "parent": "carbohydrates",
     "x": 1135,
     "y": 580,
-    "description": "A representative structural group within carbohydrates. Only one example is included in this starter atlas."
+    "description": "A representative structural group within carbohydrates. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-monosaccharide",
@@ -316,7 +316,7 @@ const naturalAtlasNodes = [
     "parent": "carbohydrates",
     "x": 1335,
     "y": 580,
-    "description": "A representative structural group within carbohydrates. Only one example is included in this starter atlas."
+    "description": "A representative structural group within carbohydrates. Representative examples are shown here; additional database classes can be explored from the family hub."
   },
   {
     "id": "compound-disaccharide",

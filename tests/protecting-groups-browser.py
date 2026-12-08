@@ -1,4 +1,5 @@
 """Protecting-group browsing, condition tabs, source links, and mobile/dark layouts."""
+import os
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as p:
@@ -8,7 +9,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('response', lambda response: failures.append(response.url) if response.status >= 400 else None)
     page.on('request', lambda request: requests.append(request.url))
-    page.goto('http://127.0.0.1:8765/#protecting')
+    page.goto(os.environ.get('WEB_TEST_URL', 'http://127.0.0.1:8765/') + '#protecting')
     expect(page.locator('h1')).to_have_text('Protecting groups')
     expect(page.locator('.category-sidebar')).to_be_hidden()
     expect(page.locator('.protecting-row')).to_have_count(60)
@@ -68,9 +69,7 @@ with sync_playwright() as p:
         brand = page.locator('.brand').bounding_box()
         controls = page.locator('.header-controls').bounding_box()
         assert brand['x'] + brand['width'] <= controls['x']
-        if width >= 1200:
-            last = page.locator('.nav-item').last.bounding_box()
-            assert last['x'] + last['width'] <= controls['x']
+        expect(page.locator('#main-navigation')).to_be_hidden()
     page.locator('.menu-toggle').click()
     page.get_by_role('button', name='Dark mode', exact=True).click()
     page.locator('[data-protecting-id="greene-2-0004"]').click()

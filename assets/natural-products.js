@@ -13,9 +13,11 @@ const naturalAtlasPapers = [
 let atlasCleanup = null;
 let atlasSelection = null;
 let atlasMode = 'scaffold';
-const atlasRoot = {id:'natural-products', name:'Natural products', kind:'root', description:'Explore the connected families, structural groups and compounds in this starter atlas.'};
-const atlasNode = id => [atlasRoot, ...naturalAtlasNodes, ...naturalAtlasReactions].find(node => node.id === id);
-const atlasChildren = id => naturalAtlasNodes.filter(node => id === atlasRoot.id ? node.kind === 'family' : node.parent === id);
+const atlasRoot = {id:'natural-products', name:'Natural products', kind:'root', description:'Explore the connected families, structural groups and compounds in this atlas.'};
+const naturalAtlasCatalog = [...naturalAtlasNodes, ...coconutAtlasNodes];
+const atlasNodeIndex = new Map([atlasRoot, ...naturalAtlasCatalog, ...naturalAtlasReactions].map(node => [node.id, node]));
+const atlasNode = id => atlasNodeIndex.get(id);
+const atlasChildren = id => naturalAtlasCatalog.filter(node => id === atlasRoot.id ? node.kind === 'family' : node.parent === id);
 const atlasHasSynthesis = id => ['sarpagine','compound-sarpagine','atlas-pictet','atlas-dieckmann'].includes(id);
 
 // Used by the reaction detail dialog for navigation back to the atlas.
@@ -39,7 +41,7 @@ function naturalProducts() {
     <p class="intro">Explore natural product families, their scaffolds, and the reactions used to build them.</p>
     <div class="atlas-toolbar">
       <label>Map mode<select id="atlas-mode"><option value="scaffold">Family & scaffold graph</option><option value="synthetic">Synthetic connections</option></select></label>
-      <label class="atlas-search">Find a family, scaffold or compound<input id="atlas-search" type="search" placeholder="Try sarpagine, taxane or vindoline" autocomplete="off" aria-controls="atlas-results"></label>
+      <label class="atlas-search">Find a family, scaffold or compound<input id="atlas-search" type="search" placeholder="Name, COCONUT ID or structural class" autocomplete="off" aria-controls="atlas-results"></label>
     </div>
     <div id="atlas-results" aria-live="polite" hidden></div>
     <nav id="atlas-breadcrumb" class="atlas-breadcrumb" aria-label="Atlas location"></nav>
@@ -52,7 +54,7 @@ function naturalProducts() {
       </section>
       <aside id="atlas-detail" class="atlas-detail" aria-label="Selected atlas entry" aria-live="polite"></aside>
     </div>
-    <p class="catalog-note">Starter atlas · 6 families · 13 representative compounds. Graph positions and distances are illustrative, not calculated similarity or biosynthetic pathways. Structural groups overlap; edges in the family map mean membership, not chemical transformations. Structure depictions: PubChem. Synthetic links are curated only for the sarpagine example.</p>`;
+    <p class="catalog-note">${naturalAtlasCatalog.filter(node => node.kind === 'family').length} families · ${naturalAtlasCatalog.filter(node => node.kind === 'compound').length} compounds · ${coconutAtlasMetadata.compoundCount} records from <a href="https://coconut.naturalproducts.net/download" target="_blank" rel="noopener noreferrer">COCONUT (${coconutAtlasMetadata.release}, CC0)</a>. Graph positions and distances are illustrative, not calculated similarity or biosynthetic pathways. Structural groups overlap; edges in the family map mean membership, not chemical transformations. Imported classifications: NPClassifier via COCONUT (predicted). Imported structures: RDKit from source SMILES; original examples: PubChem. This is a selected subset, not the full database. <a href="${coconutAtlasMetadata.citation}" target="_blank" rel="noopener noreferrer">COCONUT citation ↗</a>. Synthetic links are curated only for the sarpagine example.</p>`;
   const viewport = main.querySelector('#atlas-viewport');
   const world = main.querySelector('#atlas-world');
   const mode = main.querySelector('#atlas-mode');
@@ -68,17 +70,19 @@ function naturalProducts() {
     return '#929aaa';
   }
   function graphLayout() {
-    const nodes = [{...atlasRoot, x:750, y:420}];
-    naturalAtlasNodes.filter(node => node.kind === 'family').forEach((family, index) => {
-      const angle = -Math.PI / 2 + index * Math.PI / 3;
-      nodes.push({...family, parent:atlasRoot.id, x:750 + Math.cos(angle)*235, y:420 + Math.sin(angle)*145});
-      const children = atlasChildren(family.id);
-      children.forEach((scaffold, i) => {
-        const branch = angle + (i - (children.length-1)/2)*0.37;
-        nodes.push({...scaffold, x:750 + Math.cos(branch)*405, y:420 + Math.sin(branch)*245});
-        atlasChildren(scaffold.id).forEach(compound => nodes.push({...compound, x:750 + Math.cos(branch)*590, y:420 + Math.sin(branch)*340}));
-      });
+    const selected = atlasNode(atlasSelection);
+    const center = selected?.kind === 'compound' ? atlasNode(selected.parent) : selected || atlasRoot;
+    const children = atlasChildren(center.id);
+    const nodes = [{...center, x:750, y:420}];
+    const parent = atlasNode(center.parent) || (center.kind === 'family' ? atlasRoot : null);
+    if (parent) nodes.push({...parent, parent:null, x:750, y:65});
+    // Only one neighborhood is expanded at a time. All records remain searchable.
+    children.forEach((child, i) => {
+      const angle = -Math.PI / 2 + (i + 0.5) * 2 * Math.PI / children.length;
+      const ring = children.length > 22 && i % 2 ? 0.67 : 1;
+      nodes.push({...child, parent:center.id, x:750 + Math.cos(angle)*520*ring, y:420 + Math.sin(angle)*275*ring});
     });
+    if (parent) nodes[0].parent = parent.id;
     return nodes;
   }
   function highlight(id = atlasSelection) {
@@ -118,7 +122,7 @@ function naturalProducts() {
   }
   function reset() {
     zoom = 1;
-    const localMobile = local && viewport.clientWidth < 500;
+    const localMobile = local && displayed.length <= 8 && viewport.clientWidth < 500;
     const layoutWidth = localMobile ? 400 : width;
     const layoutHeight = localMobile ? displayed.length * 150 : height;
     base = Math.min(viewport.clientWidth / layoutWidth, viewport.clientHeight / layoutHeight);
@@ -136,7 +140,7 @@ function naturalProducts() {
     const node = displayed.find(item => item.id === id);
     if (!node) return;
     if (local) { reset(); return; }
-    zoom = local ? 1 : node.kind === 'root' ? 1 : node.kind === 'family' ? 1.5 : 2;
+    zoom = 1;
     tx = viewport.clientWidth / 2 - node.x * base * zoom;
     ty = viewport.clientHeight / 2 - node.y * base * zoom;
     paint();
@@ -149,7 +153,7 @@ function naturalProducts() {
       {...atlasNode('compound-sarpagine'), x:1130, y:420},
     ];
     edges = atlasMode === 'scaffold'
-      ? displayed.filter(node => node.parent).map(node => [displayed.find(parent => parent.id === node.parent), node])
+      ? displayed.filter(node => node.parent && displayed.some(parent => parent.id === node.parent)).map(node => [displayed.find(parent => parent.id === node.parent), node])
       : [[displayed[0], displayed[2]], [displayed[1], displayed[2]], [displayed[2], displayed[3]]];
     if (local && atlasSelection) {
       edges = edges.filter(pair => pair.some(node => node.id === atlasSelection));
@@ -163,13 +167,14 @@ function naturalProducts() {
         node.x = 750 + Math.cos(angle)*380; node.y = 420 + Math.sin(angle)*260;
       });
     }
-    if (local && viewport.clientWidth < 500) {
+    if (local && displayed.length <= 8 && viewport.clientWidth < 500) {
       displayed.sort((a,b) => Number(b.id === atlasSelection) - Number(a.id === atlasSelection));
       displayed.forEach((node,i) => { node.x = 200; node.y = 75 + i * 150; });
     }
-    world.className = `atlas-world atlas-${atlasMode}${local ? ' atlas-local' : ''}`;
+    world.dataset.dense = String(displayed.length > 22);
+    world.className = `atlas-world atlas-${atlasMode}${local ? ' atlas-local' : ''}${local && displayed.length <= 8 ? ' atlas-local-cards' : ''}`;
     world.innerHTML = `<svg class="atlas-edges" width="1500" height="840" aria-hidden="true">${edges.map(([a,b]) => `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" class="${a.kind === 'reaction' || b.kind === 'reaction' ? 'synthetic-edge' : ''}" />`).join('')}</svg>` +
-      displayed.map(node => `<button type="button" class="atlas-node atlas-${node.kind}" data-atlas-node="${node.id}" style="left:${node.x}px;top:${node.y}px;--node-color:${familyColor(node)}" aria-label="${escapeHTML(node.name)} (${node.kind})" aria-pressed="${node.id === atlasSelection}"><span>${escapeHTML(node.name)}</span></button>`).join('');
+      displayed.map(node => `<button type="button" class="atlas-node atlas-${node.kind}" data-atlas-node="${node.id}" style="left:${node.x}px;top:${node.y}px;--node-color:${familyColor(node)}" aria-label="${escapeHTML(node.name)} (${node.kind})" aria-pressed="${node.id === atlasSelection}"><span>${escapeHTML(node.name)}${atlasChildren(node.id).length ? `<small>${atlasChildren(node.id).length} ${node.kind === 'scaffold' ? 'compounds' : 'groups'}</small>` : ''}</span></button>`).join('');
     main.querySelector('#atlas-local').disabled = !atlasSelection;
     main.querySelector('#atlas-local').setAttribute('aria-pressed', String(local));
     highlight();
@@ -182,7 +187,7 @@ function naturalProducts() {
     if (atlasMode === 'synthetic' && !atlasHasSynthesis(id)) { atlasMode = 'scaffold'; mode.value = atlasMode; draw(); }
     atlasSelection = id;
     world.querySelectorAll('[data-atlas-node]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.atlasNode === id)));
-    if (local) draw();
+    draw();
     main.querySelector('#atlas-local').disabled = false;
     highlight();
     renderDetail();
@@ -195,15 +200,16 @@ function naturalProducts() {
     main.querySelector('#atlas-breadcrumb').innerHTML = '<button class="text-button" data-atlas-world>World map</button>' + trail.map(entry => `<span aria-hidden="true"> / </span><button class="text-button" data-atlas-select="${entry.id}" ${entry.id === node.id ? 'aria-current="location"' : ''}>${escapeHTML(entry.name)}</button>`).join('');
     const detail = main.querySelector('#atlas-detail');
     if (!node) {
-      detail.innerHTML = '<h2>Explore chemical space</h2><p>Explore the colored family hubs and their branching scaffolds and compounds. Select a node to highlight its immediate connections.</p><p>Drag nodes to arrange the graph, or choose Local graph after selecting an entry to isolate its neighborhood.</p><button class="text-button" data-atlas-select="sarpagine">Explore sarpagine →</button>';
+      detail.innerHTML = '<h2>Explore chemical space</h2><p>Choose a family to reveal its structural groups, then choose a group to explore individual compounds. Only one neighborhood is expanded at a time to keep the graph readable.</p><p>Drag nodes to arrange the graph, or choose Local graph after selecting an entry to isolate its neighborhood.</p><button class="text-button" data-atlas-select="sarpagine">Explore sarpagine →</button>';
       return;
     }
     const children = atlasChildren(node.id);
     detail.innerHTML = `<p class="atlas-kind">${node.kind}</p><h2>${escapeHTML(node.name)}</h2>
       ${node.image ? `<img class="atlas-structure" src="${node.image}" alt="${escapeHTML(node.name)} molecular structure">` : ''}
       <p>${escapeHTML(node.description)}</p>
-      ${node.source ? `<a href="${node.source}" target="_blank" rel="noopener noreferrer">Structure record · PubChem CID ${node.cid} ↗</a>` : ''}
-      ${children.length ? `<h3>${node.kind === 'family' ? 'Structural groups' : 'Representative compound'}</h3><ul>${children.map(child => `<li><button class="text-button" data-atlas-select="${child.id}">${escapeHTML(child.name)}</button></li>`).join('')}</ul>` : ''}
+      ${node.source ? `<a href="${node.source}" target="_blank" rel="noopener noreferrer">${node.coconutId ? `COCONUT · ${node.coconutId}` : `Structure record · PubChem CID ${node.cid}`} ↗</a>` : ''}
+      ${node.coconutId ? `<dl class="atlas-properties"><dt>Formula</dt><dd>${escapeHTML(node.formula)}</dd><dt>Molecular weight</dt><dd>${escapeHTML(node.molecularWeight)} g/mol</dd><dt>NPClassifier class</dt><dd>${escapeHTML(node.classification)}</dd><dt>Superclass</dt><dd>${escapeHTML(node.superclass)}</dd></dl><details><summary>Structure data & provenance</summary><p>COCONUT ${coconutAtlasMetadata.release}; source annotation level ${node.annotationLevel}/5. Predicted classification; natural occurrence has not been independently verified here.</p><p>InChIKey: ${escapeHTML(node.inchiKey)}</p><code class="atlas-smiles">${escapeHTML(node.smiles)}</code></details>` : ''}
+      ${children.length ? `<h3>${node.kind === 'family' ? 'Structural groups' : 'Compounds'}</h3><ul class="atlas-children">${children.map(child => `<li><button class="text-button" data-atlas-select="${child.id}">${escapeHTML(child.name)}</button></li>`).join('')}</ul>` : ''}
       ${atlasHasSynthesis(node.id) ? `<h3>Published synthetic connections</h3><p>Methods used in the cited sarpagine routes. Open a reaction to study its general mechanism.</p><ul>${naturalAtlasReactions.map(reaction => `<li><button class="text-button" data-detail="${reaction.reactionId}">${reaction.name} →</button></li>`).join('')}</ul><p>Intramolecular palladium coupling is another key transformation in the 2000 route.</p><h3>Literature</h3><ul>${naturalAtlasPapers.map(paper => `<li><a href="${paper.url}" target="_blank" rel="noopener noreferrer">${paper.label} ↗</a></li>`).join('')}</ul><button class="text-button" id="atlas-show-synthetic">View synthetic connections</button>` : '<p class="catalog-note">Synthetic routes have not been curated for this entry yet.</p>'}`;
   }
   main.querySelector('.atlas-layout').addEventListener('click', event => {
@@ -226,8 +232,8 @@ function naturalProducts() {
     const term = searchKey(event.target.value.trim());
     const results = main.querySelector('#atlas-results');
     results.hidden = !term;
-    const matches = [...naturalAtlasNodes, ...naturalAtlasReactions].filter(node => searchKey(node.name).includes(term));
-    results.innerHTML = term ? (matches.length ? matches.map(node => `<button class="button secondary" data-atlas-select="${node.id}">${escapeHTML(node.name)} <small>· ${node.kind}</small></button>`).join('') : '<p>No atlas entries found. Try a broader name.</p>') : '';
+    const matches = [...naturalAtlasCatalog, ...naturalAtlasReactions].filter(node => searchKey(`${node.name} ${node.coconutId || ''} ${node.classification || ''}`).includes(term));
+    results.innerHTML = term ? (matches.length ? `<p class="atlas-result-count">${matches.length} matches${matches.length > 30 ? ' · Showing the first 30; refine your search.' : ''}</p>` + matches.slice(0, 30).map(node => `<button class="button secondary" data-atlas-select="${node.id}">${escapeHTML(node.name)} <small>· ${node.kind}</small></button>`).join('') : '<p>No atlas entries found. Try a broader name.</p>') : '';
   });
   viewport.addEventListener('wheel', event => {
     event.preventDefault();

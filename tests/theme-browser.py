@@ -1,4 +1,5 @@
 """Check theme preferences, keyboard controls, and responsive navigation on localhost:8765."""
+import os
 from playwright.sync_api import sync_playwright, expect
 
 with sync_playwright() as p:
@@ -7,7 +8,7 @@ with sync_playwright() as p:
     page = context.new_page()
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
-    page.goto('http://127.0.0.1:8765/')
+    page.goto(os.environ.get('WEB_TEST_URL', 'http://127.0.0.1:8765/'))
     expect(page.locator('.menu-toggle')).to_have_attribute('aria-expanded', 'true')
     expect(page.locator('#main-navigation')).to_have_attribute('aria-hidden', 'false')
     assert not page.locator('#main-navigation').evaluate('(nav) => nav.inert')
@@ -26,7 +27,7 @@ with sync_playwright() as p:
     page.reload()
     expect(root).to_have_attribute('data-theme', 'dark')
     other = context.new_page()
-    other.goto('http://127.0.0.1:8765/')
+    other.goto(os.environ.get('WEB_TEST_URL', 'http://127.0.0.1:8765/'))
     expect(other.locator('html')).to_have_attribute('data-theme', 'dark')
     other.get_by_role('button', name='Dark mode', exact=True).click()
     expect(root).to_have_attribute('data-theme', 'light')
@@ -47,9 +48,7 @@ with sync_playwright() as p:
         for link in page.locator('.nav-item').all():
             box = link.bounding_box()
             assert box['x'] >= 0 and box['x'] + box['width'] <= width, (width, box)
-            if width >= 1200:
-                assert box['x'] >= brand['x'] + brand['width'], width
-                assert box['x'] + box['width'] <= controls['x'], width
+            assert box['y'] >= controls['y'] + controls['height'], width
         if width == 390:
             page.screenshot(path='/tmp/namereactiondb-dark-mobile.png')
         page.locator('#reaction-search').click()
@@ -89,7 +88,7 @@ with sync_playwright() as p:
     blocked = browser.new_context(color_scheme='dark')
     blocked.add_init_script("Object.defineProperty(window, 'localStorage', {get() { throw new Error('Storage blocked'); }});")
     fallback = blocked.new_page()
-    fallback.goto('http://127.0.0.1:8765/')
+    fallback.goto(os.environ.get('WEB_TEST_URL', 'http://127.0.0.1:8765/'))
     expect(fallback.locator('html')).to_have_attribute('data-theme', 'dark')
     fallback.get_by_role('button', name='Dark mode', exact=True).click()
     expect(fallback.locator('html')).to_have_attribute('data-theme', 'light')

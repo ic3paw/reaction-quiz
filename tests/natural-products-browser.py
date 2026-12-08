@@ -1,119 +1,101 @@
-"""Atlas navigation, semantic zoom, search, reaction round trip and responsive layout."""
+"""COCONUT catalog integrity, scoped graph exploration, navigation and responsive UI."""
 import os
+from pathlib import Path
+from xml.etree import ElementTree
 from playwright.sync_api import sync_playwright, expect
 
+ROOT = Path(__file__).resolve().parents[1]
 with sync_playwright() as p:
     browser = p.chromium.launch()
-    page = browser.new_page(viewport={'width': 1440, 'height': 1100})
-    errors, failures = [], []
-    page.on('pageerror', lambda error: errors.append(str(error)))
-    page.on('response', lambda response: failures.append(response.url) if response.status >= 400 else None)
-    page.goto(os.environ.get('ATLAS_TEST_URL', 'http://127.0.0.1:8766/#natural-products'))
+    page = browser.new_page(viewport={'width':1440, 'height':1100})
+    errors, failures, images = [], [], []
+    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('response', lambda r: failures.append(r.url) if r.status >= 400 else None)
+    page.on('request', lambda r: images.append(r.url) if '/natural-products/coconut/' in r.url else None)
+    page.goto(os.environ.get('ATLAS_TEST_URL','http://127.0.0.1:8767/#natural-products'))
     expect(page.locator('h1')).to_have_text('Natural Product Atlas')
-    expect(page.locator('.category-sidebar')).to_be_hidden()
-    expect(page.locator('.atlas-family')).to_have_count(6)
-    expect(page.locator('.atlas-root')).to_have_count(1)
-    expect(page.locator('.atlas-edges line')).to_have_count(32)
-    expect(page.locator('.atlas-compound')).to_have_count(13)
-    expect(page.locator('#atlas-world')).to_have_attribute('data-level', 'families')
-    page.locator('[data-atlas-node="alkaloids"]').click()
-    expect(page.locator('#atlas-world')).to_have_attribute('data-level', 'scaffolds')
-    page.locator('#atlas-detail [data-atlas-select="sarpagine"]').click()
-    expect(page.locator('#atlas-world')).to_have_attribute('data-level', 'scaffolds')
-    expect(page.locator('.atlas-node.is-dimmed')).not_to_have_count(0)
-    page.locator('#atlas-local').click()
-    expect(page.locator('#atlas-local')).to_have_attribute('aria-pressed', 'true')
-    expect(page.locator('.atlas-node')).to_have_count(3)
-    expect(page.locator('.atlas-edges line')).to_have_count(2)
-    # Move a node and verify its connecting edge follows without changing selection.
-    node = page.locator('[data-atlas-node="sarpagine"]')
-    start = node.bounding_box()
-    old_style = node.get_attribute('style')
-    old_edge = page.locator('.atlas-edges line').first.get_attribute('x2')
-    page.mouse.move(start['x']+start['width']/2, start['y']+start['height']/2)
-    page.mouse.down()
-    page.mouse.move(start['x']+start['width']/2+35, start['y']+start['height']/2+20, steps=5)
-    page.mouse.up()
-    assert old_style != node.get_attribute('style')
-    assert old_edge != page.locator('.atlas-edges line').first.get_attribute('x2')
-    expect(page.locator('#atlas-detail h2')).to_have_text('Sarpagine')
-    page.locator('#atlas-local').click()
-    expect(page.locator('.atlas-node')).to_have_count(33)
-    page.locator('#atlas-detail [data-atlas-select="compound-sarpagine"]').click()
-    expect(page.locator('#atlas-detail h2')).to_have_text('Vellosimine')
-    page.wait_for_function("document.querySelector('.atlas-structure')?.naturalWidth > 0")
-    expect(page.locator('#atlas-detail a').first).to_have_attribute('href', 'https://pubchem.ncbi.nlm.nih.gov/compound/11266327')
-    page.locator('#atlas-detail [data-detail="dieckmann-condensation"]').click()
-    expect(page.locator('#reaction-dialog')).to_be_visible()
-    expect(page.locator('#reaction-title')).to_contain_text('Dieckmann')
-    page.locator('[data-atlas-return]').click()
-    expect(page.locator('#reaction-dialog')).not_to_be_visible()
-    expect(page.locator('#atlas-mode')).to_have_value('synthetic')
-    expect(page.locator('.atlas-reaction')).to_have_count(2)
-    page.locator('#atlas-search').fill('vindoline')
-    page.locator('#atlas-results button').click()
-    expect(page.locator('#atlas-mode')).to_have_value('scaffold')
-    expect(page.locator('#atlas-detail h2')).to_have_text('Vindoline')
-    page.locator('#atlas-search').fill('Pictet')
-    page.locator('#atlas-results button').click()
-    expect(page.locator('#atlas-mode')).to_have_value('synthetic')
-    expect(page.locator('#atlas-detail h2')).to_have_text('Pictet–Spengler')
-    page.locator('#atlas-detail [data-detail]').first.click()
-    expect(page.locator('#reaction-title')).to_contain_text('Pictet')
-    page.keyboard.press('Escape')
-    page.locator('#atlas-search').fill('no-such-compound')
+    expect(page.locator('.atlas-family')).to_have_count(7)
+    expect(page.locator('.atlas-node')).to_have_count(8)
+    expect(page.locator('.catalog-note').last).to_contain_text('713 compounds')
+    assert not images, 'Do not download hundreds of structures at startup'
+    data = page.evaluate('coconutAtlasNodes.filter(n => n.kind === "compound")')
+    assert len(data) == 700
+    assert len({n['coconutId'].split('.')[0] for n in data}) == 700
+    assert len({n['inchiKey'].split('-')[0] for n in data}) == 700
+    assert len({n['name'].casefold() for n in data}) == 700
+    assert page.evaluate('naturalAtlasCatalog.every(n => !n.parent || atlasNode(n.parent))')
+    for node in data:
+        assert node['annotationLevel'] >= 4
+        assert node['source'] == 'https://coconut.naturalproducts.net/compounds/' + node['coconutId']
+        assert ElementTree.parse(ROOT/node['image']).getroot().tag.endswith('svg')
+    for family in page.evaluate('naturalAtlasCatalog.filter(n => n.kind === "family").map(n => n.id)'):
+        page.locator('#atlas-reset').click()
+        page.locator(f'[data-atlas-node="{family}"]').click()
+        assert page.locator('.atlas-node').count() < 100
+        assert page.locator('.atlas-children button').count() > 0
+        page.locator('.atlas-children button').last.click()
+        assert page.locator('.atlas-compound').count() > 0
+    # A record from every pathway resolves to its own local structure and provenance.
+    for pathway in sorted({n['pathway'] for n in data}):
+        record = next(n for n in data if n['pathway'] == pathway)
+        page.locator('#atlas-search').fill(record['coconutId'])
+        expect(page.locator('#atlas-results button')).to_have_count(1)
+        page.locator('#atlas-results button').click()
+        expect(page.locator('#atlas-detail h2')).to_have_text(record['name'])
+        expect(page.locator('#atlas-detail a').first).to_have_attribute('href',record['source'])
+        page.wait_for_function("document.querySelector('.atlas-structure')?.naturalWidth > 0")
+        expect(page.locator('.atlas-properties')).to_contain_text(record['classification'])
+    page.locator('#atlas-search').fill('a')
+    expect(page.locator('#atlas-results button')).to_have_count(30)
+    expect(page.locator('#atlas-results')).to_contain_text('refine your search')
+    page.locator('#atlas-search').fill('no-such-natural-product')
     expect(page.locator('#atlas-results')).to_contain_text('No atlas entries found')
     page.locator('#atlas-search').fill('')
-    expect(page.locator('#atlas-results')).to_be_hidden()
-    page.locator('#atlas-mode').select_option('scaffold')
-    viewport = page.locator('#atlas-viewport')
-    viewport.focus()
-    before = page.locator('#atlas-world').get_attribute('style')
-    page.keyboard.press('ArrowRight')
-    assert before != page.locator('#atlas-world').get_attribute('style')
-    page.keyboard.press('+')
-    page.keyboard.press('+')
-    expect(page.locator('#atlas-world')).to_have_attribute('data-level', 'scaffolds')
     page.locator('#atlas-reset').click()
-    expect(page.locator('#atlas-world')).to_have_attribute('data-level', 'families')
-    box = viewport.bounding_box()
-    page.mouse.move(box['x']+10, box['y']+10)
-    page.mouse.down()
-    page.mouse.move(box['x']+60, box['y']+40)
-    page.mouse.up()
-    assert before != page.locator('#atlas-world').get_attribute('style')
-    page.mouse.wheel(0, -500)
-    page.locator('#atlas-reset').click()
-    # Native node buttons are keyboard-activatable.
-    page.locator('[data-atlas-node="terpenoids"]').focus()
-    page.keyboard.press('Enter')
-    expect(page.locator('#atlas-detail h2')).to_have_text('Terpenoids')
-    for width in [1200, 900, 700, 390, 320]:
-        page.set_viewport_size({'width': width, 'height': 900})
-        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-    page.get_by_role('button', name='Dark mode', exact=True).click()
-    page.locator('#atlas-search').fill('sucrose')
-    page.locator('#atlas-results button').click()
-    expect(page.locator('#atlas-detail h2')).to_have_text('Sucrose')
+    page.locator('#atlas-detail [data-atlas-select="sarpagine"]').click()
+    page.locator('#atlas-detail [data-atlas-select="compound-sarpagine"]').click()
+    page.locator('#atlas-detail [data-detail="dieckmann-condensation"]').click()
+    expect(page.locator('#reaction-title')).to_contain_text('Dieckmann')
+    page.locator('[data-atlas-return]').click()
+    expect(page.locator('#atlas-mode')).to_have_value('synthetic')
     page.locator('#atlas-local').click()
-    expect(page.locator('.atlas-node')).to_have_count(2)
-    for button in page.locator('.atlas-node').all():
-        bounds = button.bounding_box()
-        canvas = viewport.bounding_box()
-        assert bounds['width'] >= 100
-        assert bounds['x'] >= canvas['x'] and bounds['x'] + bounds['width'] <= canvas['x'] + canvas['width']
+    expect(page.locator('#atlas-local')).to_have_attribute('aria-pressed','true')
+    node = page.locator('[data-atlas-node="sarpagine"]')
+    bounds = node.bounding_box(); old = node.get_attribute('style')
+    page.mouse.move(bounds['x']+bounds['width']/2,bounds['y']+bounds['height']/2)
+    page.mouse.down();page.mouse.move(bounds['x']+bounds['width']/2+30,bounds['y']+bounds['height']/2+25,steps=4);page.mouse.up()
+    assert old != node.get_attribute('style')
+    expect(node).to_have_attribute('aria-pressed','true')
     page.locator('#atlas-reset').click()
-    page.locator('#atlas-results button').click()
-    expect(page.locator('.atlas-structure')).to_have_css('background-color', 'rgb(255, 255, 255)')
-    page.locator('[data-page="library"]').click()
-    expect(page.locator('h1')).to_have_text('Reaction library')
-    expect(page.locator('.category-sidebar')).to_be_visible()
-    page.locator('[data-page="natural-products"]').click()
-    expect(page.locator('h1')).to_have_text('Natural Product Atlas')
-    page.reload()
-    expect(page.locator('h1')).to_have_text('Natural Product Atlas')
-    page.screenshot(path='/tmp/natural-atlas-mobile.png', full_page=True)
-    assert not errors, errors
-    assert not failures, failures
+    viewport = page.locator('#atlas-viewport'); viewport.focus()
+    old = page.locator('#atlas-world').get_attribute('style')
+    page.keyboard.press('ArrowRight');page.keyboard.press('+')
+    assert old != page.locator('#atlas-world').get_attribute('style')
+    page.locator('#atlas-reset').click()
+    # All ten navigation links remain visible, with equal row membership at each breakpoint.
+    for width, columns in [(1440,10),(1200,10),(1100,5),(900,5),(700,2),(390,2),(320,2)]:
+        page.set_viewport_size({'width':width,'height':1100})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        rows = {}
+        for link in page.locator('.nav-item').all():
+            expect(link).to_be_visible()
+            box=link.bounding_box(); rows.setdefault(round(box['y']),[]).append(box)
+            assert box['x'] >= 0 and box['x']+box['width'] <= width
+        assert all(len(row)==columns for row in rows.values()), (width,rows)
+        boxes=page.locator('.nav-item').evaluate_all('(els)=>els.map(e=>({x:e.getBoundingClientRect().x,w:e.getBoundingClientRect().width,sw:e.scrollWidth,cw:e.clientWidth}))')
+        assert all(b['sw']<=b['cw']+1 for b in boxes), (width,boxes)
+    page.locator('.menu-toggle').click()
+    expect(page.locator('#main-navigation')).to_be_hidden()
+    page.locator('.menu-toggle').click()
+    page.get_by_role('button',name='Dark mode',exact=True).click()
+    page.locator('#atlas-search').fill(data[0]['coconutId']);page.locator('#atlas-results button').click()
+    expect(page.locator('.atlas-structure')).to_have_css('background-color','rgb(255, 255, 255)')
+    page.locator('[data-page="library"]').click();expect(page.locator('h1')).to_have_text('Reaction library')
+    page.locator('[data-page="natural-products"]').click();page.reload()
+    expect(page.locator('.atlas-node')).to_have_count(8)
+    page.set_viewport_size({'width':1440,'height':1100})
+    page.screenshot(path='/tmp/coconut-atlas-desktop.png',full_page=True)
+    assert not errors,errors
+    assert not failures,failures
     browser.close()
-    print('PASS: atlas hierarchy, structures, search, pan/zoom, keyboard, reaction round trip, mobile, dark mode, and reload.')
+    print('PASS: 700 sourced records and SVGs, all families, scoped graph, search, synthetic round trip, dragging, keyboard, header breakpoints, theme and reload.')
