@@ -477,15 +477,16 @@ function statistics() {
 }
 
 function render() {
+  atlasCleanup?.();
   page = location.hash.slice(1) || 'dashboard';
-  if (!['dashboard','library','reagents','protecting','practice','statistics','saved','flashcards','account'].includes(page)) page = 'dashboard';
-  document.querySelector('.category-sidebar').hidden = ['reagents', 'protecting', 'account'].includes(page);
-  document.querySelector('.content-layout').classList.toggle('reagents-layout', ['reagents', 'protecting', 'account'].includes(page));
+  if (!['dashboard','library','reagents','protecting','natural-products','practice','statistics','saved','flashcards','account'].includes(page)) page = 'dashboard';
+  document.querySelector('.category-sidebar').hidden = ['reagents', 'protecting', 'natural-products', 'account'].includes(page);
+  document.querySelector('.content-layout').classList.toggle('reagents-layout', ['reagents', 'protecting', 'natural-products', 'account'].includes(page));
   document.querySelectorAll('[data-page]').forEach(a => {
     a.classList.toggle('active', a.dataset.page === page);
     if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
-  ({dashboard, library, reagents, protecting:protectingGroups, practice, statistics, flashcards, saved:() => library(true), account:renderAccount})[page]();
+  ({dashboard, library, reagents, protecting:protectingGroups, 'natural-products':naturalProducts, practice, statistics, flashcards, saved:() => library(true), account:renderAccount})[page]();
 }
 
 function toggleSave(id) {
@@ -553,6 +554,7 @@ function showDetail(id, tab = 'reaction') {
     <section id="reaction-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${tab}">${detailPanel(r, tab)}</section>
     ${source ? `<p class="book-citation">${sourceBooks[r.sourceBook].authors}, <cite>${sourceBooks[r.sourceBook].title}</cite> (${sourceBooks[r.sourceBook].year}), ${source.pages.length === 1 ? 'p.' : 'pp.'} ${source.pages.join('–')}. Figures from your supplied copy.${r.sourceBook === 'kurti' && liCoverage[id] ? ` Also covered in Li (2021), p. ${liCoverage[id].pages.join(', ')}.` : ''}</p>` : ''}
     <div class="detail-section"><h3>Study by category</h3><div class="actions">${r.categories.map(id => `<button class="text-button" data-start="${id}">Quiz: ${categoryFor(id).short}</button>`).join('')}</div><p class="muted">${r.sourceBook === 'mundy' ? 'Additional reactions from Mundy, Ellerd & Favaloro (2005).' : r.sourceBook === 'li' ? 'Categories describe the reaction type.' : r.appendixPages.length ? `Appendix 8.3, pp. ${r.appendixPages.join(', ')}.` : r.supplemental ? 'Preserved from your original library; this reaction has no dedicated chapter.' : 'This chapter is not listed in the book’s appendix 8.3 category table.'}</p></div>
+    ${naturalAtlasReactionLinks(r.id)}
     <div class="detail-actions"><button class="button secondary" data-save="${r.id}">${state.saved.includes(r.id) ? 'Unsave reaction' : 'Save reaction'}</button></div></div>
     <button class="detail-arrow" data-detail-step="1" aria-label="Next reaction" title="Next reaction (→)" ${position >= detailReactionIds.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3l4 7-4 7H8l4-7z"/></svg></button></div>`;
   if (!reactionDialog.open) reactionDialog.showModal();
