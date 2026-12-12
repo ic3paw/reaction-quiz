@@ -48,7 +48,7 @@ function naturalProducts() {
       <section class="atlas-canvas" aria-label="Interactive natural product map">
         <div class="atlas-controls"><button type="button" class="button secondary" data-atlas-zoom="1.35" aria-label="Zoom in">+</button><button type="button" class="button secondary" data-atlas-zoom="0.74" aria-label="Zoom out">−</button><button type="button" class="button secondary" id="atlas-reset">World map</button><button type="button" class="button secondary" id="atlas-local" aria-pressed="false" disabled>Local graph</button></div>
         <div id="atlas-viewport" tabindex="0" role="region" aria-label="Pan and zoom map" aria-describedby="atlas-help"><div id="atlas-world"></div></div>
-        <p id="atlas-help">Drag background to pan · Drag nodes to arrange · Scroll to zoom · Select a node to highlight connections</p>
+        <p id="atlas-help" class="visually-hidden">Drag background to pan · Drag nodes to arrange · Scroll to zoom · Select a node to highlight connections</p>
         <div class="atlas-legend"><span>● Family hub</span><span>○ Scaffold</span><span>· Compound</span><span>┄ Synthetic connection</span></div><p id="atlas-level" role="status"></p>
       </section>
       <section id="atlas-detail" class="atlas-detail" aria-label="Selected atlas entry" aria-live="polite" hidden></section>
@@ -115,7 +115,7 @@ function naturalProducts() {
     world.dataset.level = zoom >= 2.8 ? 'compounds' : zoom >= 1.5 ? 'scaffolds' : 'families';
     main.querySelector('#atlas-level').textContent = atlasMode === 'synthetic'
       ? 'Dashed lines: documented synthetic methods, not a step-by-step route.'
-      : `${Math.round(zoom * 100)}% · ${local ? 'Local connections' : 'Connected family graph'} · Select a node to explore`;
+      : `${Math.round(zoom * 100)}% · ${local ? 'Local connections' : 'Connected family graph'}`;
     main.querySelector('[data-atlas-zoom="1.35"]').disabled = zoom >= 6;
     main.querySelector('[data-atlas-zoom="0.74"]').disabled = zoom <= 1;
   }
@@ -210,7 +210,7 @@ function naturalProducts() {
       ${node.source ? `<a href="${node.source}" target="_blank" rel="noopener noreferrer">${node.coconutId ? `COCONUT · ${node.coconutId}` : `Structure record · PubChem CID ${node.cid}`} ↗</a>` : ''}
       ${node.coconutId ? `<dl class="atlas-properties"><dt>Formula</dt><dd>${escapeHTML(node.formula)}</dd><dt>Molecular weight</dt><dd>${escapeHTML(node.molecularWeight)} g/mol</dd><dt>NPClassifier class</dt><dd>${escapeHTML(node.classification)}</dd><dt>Superclass</dt><dd>${escapeHTML(node.superclass)}</dd></dl><details><summary>Structure data & provenance</summary><p>COCONUT ${coconutAtlasMetadata.release}; source annotation level ${node.annotationLevel}/5. Predicted classification; natural occurrence has not been independently verified here.</p><p>InChIKey: ${escapeHTML(node.inchiKey)}</p><code class="atlas-smiles">${escapeHTML(node.smiles)}</code></details>` : ''}
       ${children.length ? `<h3>${node.kind === 'family' ? 'Structural groups' : 'Compounds'}</h3><ul class="atlas-children">${children.map(child => `<li><button class="text-button" data-atlas-select="${child.id}">${escapeHTML(child.name)}</button></li>`).join('')}</ul>` : ''}
-      ${atlasHasSynthesis(node.id) ? `<h3>Published synthetic connections</h3><p>Methods used in the cited sarpagine routes. Open a reaction to study its general mechanism.</p><ul>${naturalAtlasReactions.map(reaction => `<li><button class="text-button" data-detail="${reaction.reactionId}">${reaction.name} →</button></li>`).join('')}</ul><p>Intramolecular palladium coupling is another key transformation in the 2000 route.</p><h3>Literature</h3><ul>${naturalAtlasPapers.map(paper => `<li><a href="${paper.url}" target="_blank" rel="noopener noreferrer">${paper.label} ↗</a></li>`).join('')}</ul><button class="text-button" id="atlas-show-synthetic">View synthetic connections</button>` : '<p class="catalog-note">Synthetic routes have not been curated for this entry yet.</p>'}`;
+      ${atlasHasSynthesis(node.id) ? `<h3>Published synthetic connections</h3><p>Methods used in the cited sarpagine routes.</p><ul>${naturalAtlasReactions.map(reaction => `<li><button class="text-button" data-detail="${reaction.reactionId}">${reaction.name} →</button></li>`).join('')}</ul><p>Intramolecular palladium coupling is another key transformation in the 2000 route.</p><h3>Literature</h3><ul>${naturalAtlasPapers.map(paper => `<li><a href="${paper.url}" target="_blank" rel="noopener noreferrer">${paper.label} ↗</a></li>`).join('')}</ul><button class="text-button" id="atlas-show-synthetic">View synthetic connections</button>` : '<p class="catalog-note">Synthetic routes have not been curated for this entry yet.</p>'}`;
   }
   main.querySelector('.atlas-layout').addEventListener('click', event => {
     const node = event.target.closest('[data-atlas-node]');

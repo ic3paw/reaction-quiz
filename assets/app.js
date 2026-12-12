@@ -209,7 +209,7 @@ function renderSavedFolders() {
     ${state.savedFolders.map(folder => `<option value="${folder.id}">${escapeHTML(folder.name)} (${folder.reactionIds.length})</option>`).join('')}</select></label>
     <div class="actions"><button class="button secondary" data-folder-action="create">New folder</button>
     ${currentSavedFolder() ? '<button class="text-button" data-folder-action="rename">Rename</button><button class="text-button" data-folder-action="delete">Delete folder</button>' : ''}</div></div>
-    <p class="muted folder-hint">Choose a folder, then quiz or study its reactions. Book, category, and search filters still apply.</p>`;
+`;
   container.querySelector('select').value = savedFolderId;
 }
 
@@ -272,7 +272,7 @@ function editSavedFolder(action) {
     }
     persist(); dialog.close(); renderLibraryResults(true);
     document.querySelector('#saved-folder-filter').focus();
-    toast(deleting ? 'Folder deleted. Reactions kept in Unfiled.' : action === 'rename' ? 'Folder renamed.' : 'Folder created. Use a reaction’s folder icon to move it.');
+    toast(deleting ? 'Folder deleted. Reactions kept in Unfiled.' : action === 'rename' ? 'Folder renamed.' : 'Folder created.');
   });
   dialog.querySelector('input')?.addEventListener('input', event => event.target.setCustomValidity(''));
   dialog.showModal();
@@ -348,7 +348,7 @@ function practice() {
     ['Saved reactions', 'Practice your bookmarked reactions.', 'saved'],
   ];
   main.innerHTML = heading('Practice') + `<div class="practice-list">${modes.map(([title, description, mode]) => `<div class="practice-row"><div><h3>${title}</h3><p>${description}</p></div><button class="text-button" data-start="${mode}" aria-label="Start ${title.toLowerCase()}" ${selectedReactions().length ? '' : 'disabled'}>Start →</button></div>`).join('')}</div>
-    <h2>Practice by category</h2><p class="muted">Each quiz draws from the category shown. Use the sidebar to combine categories in a quiz.</p><div class="practice-list">${categories.map(c => `<div class="practice-row"><div><h3>${c.name}</h3><p>${reactions.filter(r => matchesBook(r) && inCategory(r,c.id)).length} reactions</p></div><div class="actions"><button class="text-button" data-start="${c.id}" aria-label="Quiz ${c.name}">Quiz</button><button class="text-button" data-flashcards="${c.id}" aria-label="Flashcards for ${c.name}">Cards</button></div></div>`).join('')}</div>`;
+    <h2>Practice by category</h2><div class="practice-list">${categories.map(c => `<div class="practice-row"><div><h3>${c.name}</h3><p>${reactions.filter(r => matchesBook(r) && inCategory(r,c.id)).length} reactions</p></div><div class="actions"><button class="text-button" data-start="${c.id}" aria-label="Quiz ${c.name}">Quiz</button><button class="text-button" data-flashcards="${c.id}" aria-label="Flashcards for ${c.name}">Cards</button></div></div>`).join('')}</div>`;
 }
 
 const flashcardDialog = document.querySelector('#flashcard-dialog');
@@ -366,7 +366,7 @@ function flashcards() {
   const count = selectedReactions().filter(r => canRecall(r, state.flashcardMode)).length;
   const studied = Object.keys(state.flashcardReviews || {}).length;
   main.innerHTML = heading('Flashcards') + `
-    <p class="intro">Study ${count} reactions from: ${escapeHTML(selectionTitle() || 'no categories selected')}. Choose what to recall, then flip to check your answer.</p>
+    <p class="intro">Study ${count} reactions from: ${escapeHTML(selectionTitle() || 'no categories selected')}.</p>
     <label class="flashcard-direction" for="flashcard-mode">Recall
       <select id="flashcard-mode" data-card-mode>${cardModeOptions()}</select>
     </label>
@@ -404,7 +404,7 @@ function renderFlashcard() {
       : `<p class="flashcard-prompt">${escapeHTML(r.name)}</p>`}</div>
     <div class="flashcard-controls"><button class="button ${deck.revealed ? 'secondary' : 'primary'}" data-card-flip>${deck.revealed ? 'Flip back' : 'Flip card'}</button>${deck.revealed ? `<button class="button secondary" data-card-rate="again">Study again</button><button class="button primary" data-card-rate="known">Got it</button>` : ''}</div>
     <div class="flashcard-navigation"><button class="text-button" data-card-prev ${deck.index ? '' : 'disabled'}>← Previous</button><button class="text-button" data-card-shuffle>Shuffle deck</button><button class="text-button" data-card-next>${deck.index===deck.cards.length-1 ? 'Finish' : 'Next →'}</button></div>
-    <p class="catalog-note">Use ← / → to navigate. Space flips the card when a control is not focused.${deck.ratings[r.id] ? ` Your rating: ${deck.ratings[r.id]==='known' ? 'Got it' : 'Study again'}.` : ''}</p></div>`;
+    ${deck.ratings[r.id] ? `<p class="catalog-note">Your rating: ${deck.ratings[r.id]==='known' ? 'Got it' : 'Study again'}.</p>` : ''}</div>`;
   flashcardDialog.scrollTop = 0;
 }
 
@@ -453,11 +453,6 @@ flashcardDialog.addEventListener('keydown', e => {
 });
 flashcardDialog.addEventListener('close', () => { if (page==='flashcards') flashcards(); });
 
-function historyMarkup() {
-  if (!state.sessions.length) return '<p class="muted">No completed quizzes yet.</p>';
-  return [...state.sessions].reverse().slice(0, 20).map(s => `<div class="history-row"><div><h4>${escapeHTML(s.title)}</h4><p>${new Date(s.at).toLocaleDateString('en-US', {month:'short', day:'numeric'})} · ${s.total} questions · ${Math.max(1, Math.round(s.seconds / 60))} min</p></div><span class="history-score">${s.correct} / ${s.total}</span></div>`).join('');
-}
-
 function statistics() {
   const mastery = mastered();
   const days = Array.from({length:7}, (_, i) => {
@@ -471,8 +466,7 @@ function statistics() {
       const members = reactions.filter(r => inCategory(r,c.id));
       const count = members.filter(r => mastery.has(r.id)).length;
       return `<div class="progress-row"><div class="progress-label"><span>${c.short}</span><span>${count} / ${members.length}</span></div><div class="progress-track"><div style="width:${members.length ? count / members.length * 100 : 0}%"></div></div></div>`;
-    }).join('')}<p class="chart-note">Mastery = 3 consecutive correct answers.</p></section></div>
-    <section><h2>Quiz history</h2>${historyMarkup()}</section>`;
+    }).join('')}<p class="chart-note">Mastery = 3 consecutive correct answers.</p></section></div>`;
 }
 
 function render() {
@@ -551,8 +545,8 @@ function showDetail(id, tab = 'reaction') {
     ${r.mergedEntries.length ? `<p class="muted">Also includes: ${r.mergedEntries.map(entry => escapeHTML(entry.name)).join('; ')}.</p>` : ''}
     <div class="reaction-tabs" role="tablist" aria-label="Reaction details">${tabs.map(([key, label]) => `<button role="tab" id="tab-${key}" aria-controls="reaction-panel" aria-selected="${tab === key}" tabindex="0" data-detail-tab="${key}">${label}</button>`).join('')}</div>
     <section id="reaction-panel" role="tabpanel" tabindex="0" aria-labelledby="tab-${tab}">${detailPanel(r, tab)}</section>
-    ${source ? `<p class="book-citation">${sourceBooks[r.sourceBook].authors}, <cite>${sourceBooks[r.sourceBook].title}</cite> (${sourceBooks[r.sourceBook].year}), ${source.pages.length === 1 ? 'p.' : 'pp.'} ${source.pages.join('–')}. Figures from your supplied copy.${r.sourceBook === 'kurti' && liCoverage[id] ? ` Also covered in Li (2021), p. ${liCoverage[id].pages.join(', ')}.` : ''}</p>` : ''}
-    <div class="detail-section"><h3>Study by category</h3><div class="actions">${r.categories.map(id => `<button class="text-button" data-start="${id}">Quiz: ${categoryFor(id).short}</button>`).join('')}</div><p class="muted">${r.sourceBook === 'mundy' ? 'Additional reactions from Mundy, Ellerd & Favaloro (2005).' : r.sourceBook === 'li' ? 'Categories describe the reaction type.' : r.appendixPages.length ? `Appendix 8.3, pp. ${r.appendixPages.join(', ')}.` : r.supplemental ? 'Preserved from your original library; this reaction has no dedicated chapter.' : 'This chapter is not listed in the book’s appendix 8.3 category table.'}</p></div>
+    ${source ? `<p class="book-citation">${sourceBooks[r.sourceBook].authors}, <cite>${sourceBooks[r.sourceBook].title}</cite> (${sourceBooks[r.sourceBook].year}), ${source.pages.length === 1 ? 'p.' : 'pp.'} ${source.pages.join('–')}.${r.sourceBook === 'kurti' && liCoverage[id] ? ` Also covered in Li (2021), p. ${liCoverage[id].pages.join(', ')}.` : ''}</p>` : ''}
+    <div class="detail-section"><h3>Study by category</h3><div class="actions">${r.categories.map(id => `<button class="text-button" data-start="${id}">Quiz: ${categoryFor(id).short}</button>`).join('')}</div>${r.sourceBook === 'kurti' && r.appendixPages.length ? `<p class="muted">Appendix 8.3, pp. ${r.appendixPages.join(', ')}.</p>` : ''}</div>
     ${naturalAtlasReactionLinks(r.id)}
     <div class="detail-actions"><button class="button secondary" data-save="${r.id}">${state.saved.includes(r.id) ? 'Unsave reaction' : 'Save reaction'}</button></div></div>
     <button class="detail-arrow" data-detail-step="1" aria-label="Next reaction" title="Next reaction (→)" ${position >= detailReactionIds.length - 1 ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h3l4 7-4 7H8l4-7z"/></svg></button></div>`;

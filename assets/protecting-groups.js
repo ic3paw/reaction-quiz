@@ -20,7 +20,7 @@ function protectingGroups() {
       <label>Chapter<select id="protecting-chapter"><option value="all">All chapters</option>${protectingGroupCatalog.chapters.map(chapter => `<option value="${chapter.id}">${chapter.number}. ${escapeHTML(chapter.name)}</option>`).join('')}</select></label>
       <label>Section<select id="protecting-section"></select></label>
     </div>
-    <p class="catalog-note">${protectingGroupCatalog.entries.filter(e => e.kind === 'group').length.toLocaleString()} group listings, plus ${protectingGroupCatalog.entries.filter(e => e.kind === 'section').length} section introductions and general methods. Some entries share procedures or only cite references; the source excerpt shows what the book provides.</p>
+    <p class="catalog-note">${protectingGroupCatalog.entries.filter(e => e.kind === 'group').length.toLocaleString()} group listings, plus ${protectingGroupCatalog.entries.filter(e => e.kind === 'section').length} section introductions and general methods.</p>
     <p id="protecting-count" class="muted" role="status"></p><div id="protecting-results"></div>
     <div class="protecting-pagination"><button class="button secondary" data-protecting-page="-1">Previous</button><span id="protecting-page" class="muted"></span><button class="button secondary" data-protecting-page="1">Next</button></div>`;
   document.querySelector('#protecting-chapter').value = protectingChapter;
