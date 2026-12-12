@@ -44,11 +44,12 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         brand = page.locator('.brand').bounding_box()
         controls = page.locator('.header-controls').bounding_box()
-        assert brand['x'] + brand['width'] <= controls['x'], width
+        assert brand['y'] + brand['height'] <= controls['y'], width
         for link in page.locator('.nav-item').all():
             box = link.bounding_box()
             assert box['x'] >= 0 and box['x'] + box['width'] <= width, (width, box)
-            assert box['y'] >= controls['y'] + controls['height'], width
+            assert box['y'] >= controls['y'], width
+            assert box['x'] + box['width'] <= controls['x'], width
         if width == 390:
             page.screenshot(path='/tmp/namereactiondb-dark-mobile.png')
         page.locator('#reaction-search').click()

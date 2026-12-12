@@ -73,8 +73,9 @@ with sync_playwright() as p:
     assert old != page.locator('#atlas-world').get_attribute('style')
     page.locator('#atlas-reset').click()
     # All ten navigation links remain visible, with equal row membership at each breakpoint.
-    for width, columns in [(1440,10),(1200,10),(1100,5),(900,5),(700,2),(390,2),(320,2)]:
+    for width, columns in [(1440,10),(1200,10),(1100,5),(900,5),(700,2),(390,1),(320,1)]:
         page.set_viewport_size({'width':width,'height':1100})
+        page.wait_for_timeout(900)
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         rows = {}
         for link in page.locator('.nav-item').all():

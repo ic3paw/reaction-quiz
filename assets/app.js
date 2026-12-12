@@ -163,7 +163,7 @@ function dashboard() {
   main.innerHTML = heading('Named reactions') + `
     ${selectedReactions().length ? '' : '<p class="intro">Select at least one category to start.</p>'}
     <div class="actions"><button class="button primary" data-start="selected" ${selectedReactions().length ? '' : 'disabled'}>Quiz all selected</button><button class="button secondary" data-flashcards="selected" ${selectedReactions().length ? '' : 'disabled'}>Study flashcards</button></div>
-    <p class="catalog-note">${selectedReactions().length} reactions selected. Missed questions return until you answer them correctly three times in a row.</p>
+    <p class="catalog-note">${selectedReactions().length} reactions selected.</p>
     <section class="home-section"><div class="section-heading"><h2>All-time progress</h2><a class="text-button" href="#statistics">View statistics</a></div>${statsMarkup()}</section>`;
 }
 
@@ -290,7 +290,7 @@ function filteredReagents() {
 }
 
 function reagents() {
-  main.innerHTML = heading('Reagents') + `<p class="intro">Named reagents, catalysts, and acronyms from Mundy, Ellerd & Favaloro (2005). Open an entry for its structure, preparation, uses, and examples.</p>
+  main.innerHTML = heading('Reagents') + `<p class="intro">Named reagents, catalysts, and acronyms from Mundy, Ellerd & Favaloro (2005).</p>
     <div class="search-row"><label class="search-box"><input id="reagent-search" aria-label="Search reagents" placeholder="Search names, acronyms, or uses" value="${escapeHTML(reagentSearch)}"></label></div>
     <p class="catalog-note" id="reagent-count" aria-live="polite"></p><div class="library-list" id="reagent-results"></div>`;
   renderReagentResults();
@@ -343,7 +343,7 @@ function renderLibraryResults(saved) {
 
 function practice() {
   const modes = [
-    ['Quiz all selected', `${selectedReactions().length} reactions. Missed questions repeat until you get them right three times in a row.`, 'selected'],
+    ['Quiz all selected', `${selectedReactions().length} reactions.`, 'selected'],
     ['Review mistakes', 'Reactions you last answered incorrectly.', 'review'],
     ['Saved reactions', 'Practice your bookmarked reactions.', 'saved'],
   ];
@@ -370,9 +370,8 @@ function flashcards() {
     <label class="flashcard-direction" for="flashcard-mode">Recall
       <select id="flashcard-mode" data-card-mode>${cardModeOptions()}</select>
     </label>
-    <p class="muted">Name: identify the reaction from its book figure and reagents. Reaction & conditions or Mechanism: recall the selected topic from a name. Flip to explore the answer tabs, including outline/history and synthetic applications when available. Mechanism decks include only entries with a mechanism figure.</p>
     <div class="actions"><button class="button primary" data-flashcards="selected" ${count ? '' : 'disabled'}>Study ${count} cards</button><button class="button secondary" data-flashcards="saved" ${selectedReactions().some(r => state.saved.includes(r.id) && canRecall(r, state.flashcardMode)) ? '' : 'disabled'}>Study saved cards</button></div>
-    <p class="catalog-note">${studied} cards reviewed. Choose a book and one or more categories in the sidebar. Your flashcard reviews are saved separately from quiz accuracy.</p>`;
+    <p class="catalog-note">${studied} cards reviewed.</p>`;
 }
 
 function startFlashcards(mode) {
@@ -616,7 +615,7 @@ function renderQuestion() {
   quizDialog.innerHTML = `<div class="dialog-inner"><div class="dialog-top"><span>${escapeHTML(quiz.title)} · Question ${quiz.answeredCount + 1}</span><button class="close-button" data-close="quiz" aria-label="Exit quiz">×</button></div>
     <p id="quiz-progress-label" aria-live="polite">${quiz.cleared.size} / ${quiz.pool.length} reactions cleared</p>
     <div class="quiz-progress"><div style="width:${quiz.cleared.size / quiz.pool.length * 100}%"></div></div>
-    <p class="muted">${quiz.missed.has(r.id) ? `Review: ${quiz.correctStreaks.get(r.id)} / 3 correct in a row for this reaction.` : 'Missed questions return until you get them right three times in a row.'}</p>
+    ${quiz.missed.has(r.id) ? `<p class="muted">Review: ${quiz.correctStreaks.get(r.id)} / 3 correct in a row for this reaction.</p>` : ''}
     <h2 id="quiz-title">Name the reaction</h2><p class="question-text">${escapeHTML(r.question)}</p><div class="answers">${quiz.options.map((option,i) => `<button class="answer" data-answer="${option.id}"><span>${String.fromCharCode(65+i)}</span>${escapeHTML(option.name)}</button>`).join('')}</div>
     <div id="answer-feedback" aria-live="polite"></div><div class="quiz-footer"><button class="button primary" id="next-question" disabled>Next question →</button></div></div>`;
 }

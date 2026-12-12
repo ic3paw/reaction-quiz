@@ -68,7 +68,7 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
         brand = page.locator('.brand').bounding_box()
         controls = page.locator('.header-controls').bounding_box()
-        assert brand['x'] + brand['width'] <= controls['x']
+        assert brand['y'] + brand['height'] <= controls['y']
         expect(page.locator('#main-navigation')).to_be_hidden()
     page.locator('.menu-toggle').click()
     page.get_by_role('button', name='Dark mode', exact=True).click()

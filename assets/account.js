@@ -209,7 +209,7 @@ function accountAction(action) {
         localStorage.setItem(storageKey, JSON.stringify(restorePreview.state));
       } catch { throw new Error('Browser storage is unavailable or full. Restore was cancelled; current progress has not changed.'); }
       state = restorePreview.state; restorePreview = null; storageAvailable = true;
-      document.querySelector('.local-status').textContent = 'Progress saved in this browser.';
+      document.querySelector('.local-status').textContent = '';
       document.querySelector('#book-filter').value = state.bookFilter;
       syncCategories();
       accountMessage = 'Cloud backup restored to this browser.';
