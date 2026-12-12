@@ -14,6 +14,10 @@ with sync_playwright() as p:
     page.on('request', lambda r: images.append(r.url) if '/natural-products/coconut/' in r.url else None)
     page.goto(os.environ.get('ATLAS_TEST_URL','http://127.0.0.1:8767/#natural-products'))
     expect(page.locator('h1')).to_have_text('Natural Product Atlas')
+    expect(page.locator('#atlas-detail')).to_be_hidden()
+    graph = page.locator('.atlas-canvas').bounding_box()
+    frame = page.locator('.atlas-layout').bounding_box()
+    assert abs(graph['width'] - (frame['width'] - 2)) < 2
     expect(page.locator('.atlas-family')).to_have_count(7)
     expect(page.locator('.atlas-node')).to_have_count(8)
     expect(page.locator('.catalog-note').last).to_contain_text('713 compounds')
@@ -52,6 +56,9 @@ with sync_playwright() as p:
     expect(page.locator('#atlas-results')).to_contain_text('No atlas entries found')
     page.locator('#atlas-search').fill('')
     page.locator('#atlas-reset').click()
+    page.locator('[data-atlas-node="alkaloids"]').click()
+    expect(page.locator('#atlas-detail')).to_be_visible()
+    assert page.locator('#atlas-detail').bounding_box()['y'] >= page.locator('.atlas-canvas').bounding_box()['y'] + page.locator('.atlas-canvas').bounding_box()['height']
     page.locator('#atlas-detail [data-atlas-select="sarpagine"]').click()
     page.locator('#atlas-detail [data-atlas-select="compound-sarpagine"]').click()
     page.locator('#atlas-detail [data-detail="dieckmann-condensation"]').click()

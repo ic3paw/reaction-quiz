@@ -14,7 +14,7 @@ function protectingMatches() {
 }
 
 function protectingGroups() {
-  main.innerHTML = heading('Protecting groups') + `<p class="intro">Greene’s <em>Protective Groups in Organic Synthesis</em>, fourth edition (2007). Browse in the book’s chapter and section order, with the original conditions and reaction schemes.</p>
+  main.innerHTML = heading('Protecting groups') + `<p class="intro">Greene’s <em>Protective Groups in Organic Synthesis</em>, fourth edition (2007).</p>
     <div class="protecting-filters">
       <label class="search-box">Search groups<input id="protecting-search" type="search" placeholder="Name or abbreviation, e.g. Boc, silyl" value="${escapeHTML(protectingSearch)}"></label>
       <label>Chapter<select id="protecting-chapter"><option value="all">All chapters</option>${protectingGroupCatalog.chapters.map(chapter => `<option value="${chapter.id}">${chapter.number}. ${escapeHTML(chapter.name)}</option>`).join('')}</select></label>

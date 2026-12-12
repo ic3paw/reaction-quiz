@@ -38,7 +38,6 @@ document.addEventListener('click', event => {
 function naturalProducts() {
   atlasCleanup?.();
   main.innerHTML = heading('Natural Product Atlas') + `
-    <p class="intro">Explore natural product families, their scaffolds, and the reactions used to build them.</p>
     <div class="atlas-toolbar">
       <label>Map mode<select id="atlas-mode"><option value="scaffold">Family & scaffold graph</option><option value="synthetic">Synthetic connections</option></select></label>
       <label class="atlas-search">Find a family, scaffold or compound<input id="atlas-search" type="search" placeholder="Name, COCONUT ID or structural class" autocomplete="off" aria-controls="atlas-results"></label>
@@ -52,7 +51,7 @@ function naturalProducts() {
         <p id="atlas-help">Drag background to pan · Drag nodes to arrange · Scroll to zoom · Select a node to highlight connections</p>
         <div class="atlas-legend"><span>● Family hub</span><span>○ Scaffold</span><span>· Compound</span><span>┄ Synthetic connection</span></div><p id="atlas-level" role="status"></p>
       </section>
-      <aside id="atlas-detail" class="atlas-detail" aria-label="Selected atlas entry" aria-live="polite"></aside>
+      <section id="atlas-detail" class="atlas-detail" aria-label="Selected atlas entry" aria-live="polite" hidden></section>
     </div>
     <p class="catalog-note">${naturalAtlasCatalog.filter(node => node.kind === 'family').length} families · ${naturalAtlasCatalog.filter(node => node.kind === 'compound').length} compounds · ${coconutAtlasMetadata.compoundCount} records from <a href="https://coconut.naturalproducts.net/download" target="_blank" rel="noopener noreferrer">COCONUT (${coconutAtlasMetadata.release}, CC0)</a>. <a href="${coconutAtlasMetadata.citation}" target="_blank" rel="noopener noreferrer">COCONUT citation ↗</a></p>`;
   const viewport = main.querySelector('#atlas-viewport');
@@ -199,8 +198,9 @@ function naturalProducts() {
     for (let entry = node; entry; entry = atlasNode(entry.parent)) trail.unshift(entry);
     main.querySelector('#atlas-breadcrumb').innerHTML = '<button class="text-button" data-atlas-world>World map</button>' + trail.map(entry => `<span aria-hidden="true"> / </span><button class="text-button" data-atlas-select="${entry.id}" ${entry.id === node.id ? 'aria-current="location"' : ''}>${escapeHTML(entry.name)}</button>`).join('');
     const detail = main.querySelector('#atlas-detail');
+    detail.hidden = !node;
     if (!node) {
-      detail.innerHTML = '<h2>Explore chemical space</h2><p>Choose a family to reveal its structural groups, then choose a group to explore individual compounds. Only one neighborhood is expanded at a time to keep the graph readable.</p><p>Drag nodes to arrange the graph, or choose Local graph after selecting an entry to isolate its neighborhood.</p><button class="text-button" data-atlas-select="sarpagine">Explore sarpagine →</button>';
+      detail.innerHTML = '';
       return;
     }
     const children = atlasChildren(node.id);
