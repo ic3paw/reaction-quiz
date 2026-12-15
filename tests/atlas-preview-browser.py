@@ -1,0 +1,42 @@
+"""Hover/focus previews do not change selection or scroll the graph."""
+import re
+from playwright.sync_api import sync_playwright, expect
+with sync_playwright() as p:
+    browser=p.chromium.launch()
+    page=browser.new_page(viewport={'width':1280,'height':900},reduced_motion='reduce')
+    page.route('https://www.googletagmanager.com/**',lambda r:r.abort())
+    errors=[]; page.on('pageerror',lambda e:errors.append(str(e)))
+    page.goto('http://127.0.0.1:8767/#natural-products')
+    page.locator('#atlas-search').fill('Morphine')
+    page.locator('#atlas-results button').filter(has_text=re.compile(r'^Morphine\s')).click()
+    node=page.locator('.atlas-node.atlas-compound[aria-pressed="true"]')
+    node.scroll_into_view_if_needed()
+    before=page.evaluate('({y:scrollY,selection:atlasSelection})')
+    node.hover()
+    preview=page.locator('#atlas-preview')
+    expect(preview).to_be_visible()
+    expect(preview).to_contain_text('Morphine')
+    expect(preview).to_contain_text('g/mol')
+    page.wait_for_function('document.querySelector("#atlas-preview img").naturalWidth > 0')
+    assert before==page.evaluate('({y:scrollY,selection:atlasSelection})')
+    preview.hover(); page.wait_for_timeout(250)
+    expect(preview).to_be_visible()
+    page.keyboard.press('Escape'); expect(preview).to_be_hidden()
+    page.mouse.move(0,0)
+    node.focus(); expect(preview).to_be_visible()
+    page.locator('#atlas-search').focus(); expect(preview).to_be_hidden()
+    page.locator('.menu-toggle').click()
+    page.set_viewport_size({'width':390,'height':844})
+    node.scroll_into_view_if_needed(); page.wait_for_timeout(300)
+    page.mouse.move(0,0); node.hover()
+    expect(preview).to_be_visible()
+    box=preview.bounding_box()
+    assert 0<=box['x'] and box['x']+box['width']<=390
+    assert 0<=box['y'] and box['y']+box['height']<=844
+    node.click(); expect(preview).to_be_hidden()
+    expect(page.locator('#atlas-detail')).to_be_focused()
+    page.evaluate('location.hash="dashboard"')
+    expect(preview).to_have_count(0)
+    assert not errors,errors
+    browser.close()
+print('PASS: hover structure/details, hoverable card, Escape, keyboard, mobile bounds and click fallback.')

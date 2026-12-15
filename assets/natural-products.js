@@ -63,6 +63,56 @@ function naturalProducts() {
   let unfoldFrame = 0, unfolding = false;
   const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
   let displayed = [], edges = [], local = false, suppressClick = false;
+  const preview = document.createElement('div');
+  preview.id = 'atlas-preview';
+  preview.className = 'atlas-preview';
+  preview.setAttribute('role', 'tooltip');
+  preview.hidden = true;
+  main.append(preview);
+  let previewAnchor = null, previewTimer = 0;
+  function hidePreview() {
+    clearTimeout(previewTimer);
+    previewAnchor?.removeAttribute('aria-describedby');
+    previewAnchor = null;
+    preview.hidden = true;
+  }
+  function deferHidePreview() {
+    clearTimeout(previewTimer);
+    previewTimer = setTimeout(hidePreview, 180);
+  }
+  function showPreview(button) {
+    const node = atlasNode(button?.dataset.atlasNode);
+    if (!node || node.kind !== 'compound' || drag || unfolding) { hidePreview(); return; }
+    clearTimeout(previewTimer);
+    if (previewAnchor !== button) {
+      hidePreview();
+      previewAnchor = button;
+      button.setAttribute('aria-describedby', preview.id);
+      preview.innerHTML = `<strong>${escapeHTML(node.name)}</strong>
+        ${node.image ? `<img src="${escapeHTML(node.image)}" alt="${escapeHTML(node.name)} structure">` : ''}
+        <p>${escapeHTML(node.classification || atlasNode(node.parent)?.name || '')}</p>
+        <p>${[node.formula, node.molecularWeight ? node.molecularWeight + ' g/mol' : ''].filter(Boolean).map(escapeHTML).join(' · ')}</p>`;
+    }
+    preview.hidden = false;
+    const box = button.getBoundingClientRect();
+    const card = preview.getBoundingClientRect();
+    let left = box.right + 12, top = box.top - 20;
+    if (left + card.width > innerWidth - 12) left = box.left - card.width - 12;
+    if (left < 12) {
+      left = box.left + box.width / 2 - card.width / 2;
+      top = box.bottom + 12;
+      if (top + card.height > innerHeight - 12) top = box.top - card.height - 12;
+    }
+    preview.style.left = `${Math.max(12, Math.min(left, innerWidth - card.width - 12))}px`;
+    preview.style.top = `${Math.max(12, Math.min(top, innerHeight - card.height - 12))}px`;
+  }
+  preview.addEventListener('pointerenter', () => clearTimeout(previewTimer));
+  preview.addEventListener('pointerleave', deferHidePreview);
+  const dismissPreview = event => { if (event.key === 'Escape') hidePreview(); };
+  document.addEventListener('keydown', dismissPreview);
+  window.addEventListener('scroll', hidePreview, true);
+  window.addEventListener('resize', hidePreview);
+
   function familyColor(node) {
     if (node.kind === 'reaction') return '#ca8f56';
     for (let entry = node; entry; entry = atlasNode(entry.parent)) {
@@ -215,6 +265,7 @@ function naturalProducts() {
     paint();
   }
   function draw(animate = true) {
+    hidePreview();
     cancelAnimationFrame(unfoldFrame); unfolding = false;
     width = 1500; height = 840;
     displayed = atlasMode === 'scaffold' ? graphLayout() : [
@@ -346,20 +397,26 @@ function naturalProducts() {
   });
   viewport.addEventListener('wheel', event => {
     event.preventDefault();
+    hidePreview();
     const rect = viewport.getBoundingClientRect();
     zoomAt(Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * 0.003), event.clientX - rect.left, event.clientY - rect.top);
   }, {passive:false});
   world.addEventListener('pointerover', event => {
     const button = event.target.closest('[data-atlas-node]');
-    if (button && !drag) { highlight(button.dataset.atlasNode); layoutLabels(); }
+    if (button && !drag) {
+      highlight(button.dataset.atlasNode); layoutLabels();
+      if (event.pointerType !== 'touch') showPreview(button);
+    }
   });
   world.addEventListener('pointerout', event => {
+    if (!event.target.closest('[data-atlas-node]')?.contains(event.relatedTarget)) deferHidePreview();
     if (!drag && !event.relatedTarget?.closest?.('[data-atlas-node]')) { highlight(); layoutLabels(); }
   });
-  world.addEventListener('focusin', layoutLabels);
-  world.addEventListener('focusout', layoutLabels);
+  world.addEventListener('focusin', event => { layoutLabels(); showPreview(event.target.closest('[data-atlas-node]')); });
+  world.addEventListener('focusout', () => { layoutLabels(); deferHidePreview(); });
   viewport.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
+    hidePreview();
     if (unfolding) stopUnfold();
     const button = event.target.closest('[data-atlas-node]');
     suppressClick = false;
@@ -402,5 +459,5 @@ function naturalProducts() {
   observer.observe(viewport);
   const handleMotionChange = () => { if (motionPreference.matches && unfolding) { stopUnfold(); layoutLabels(); } };
   motionPreference.addEventListener('change', handleMotionChange);
-  atlasCleanup = () => { cancelAnimationFrame(unfoldFrame); observer.disconnect(); motionPreference.removeEventListener('change', handleMotionChange); atlasCleanup = null; };
+  atlasCleanup = () => { hidePreview(); preview.remove(); document.removeEventListener('keydown', dismissPreview); window.removeEventListener('scroll', hidePreview, true); window.removeEventListener('resize', hidePreview); cancelAnimationFrame(unfoldFrame); observer.disconnect(); motionPreference.removeEventListener('change', handleMotionChange); atlasCleanup = null; };
 }
