@@ -1,7 +1,4 @@
 'use strict';
-
-// Small curated teaching map, not a computed similarity or biosynthetic network.
-// Compound depictions retrieved from PubChem PUG REST, 2026-12-08.
 const naturalAtlasNodes = [
   {
     "id": "alkaloids",
@@ -31,7 +28,12 @@ const naturalAtlasNodes = [
     "cid": 260535,
     "image": "assets/natural-products/compound-aspidosperma.png",
     "description": "Representative of the aspidosperma group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/260535"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/260535",
+    "recordFile": "assets/natural-products/records/compound-aspidosperma.json",
+    "formula": "C25H32N2O6",
+    "molecularWeight": "456.5",
+    "inchiKey": "CXBGOBGJHGGWIE-ACSXSLCXSA-N",
+    "smiles": "CC[C@@]12C=CCN3[C@@H]1[C@]4(CC3)[C@H]([C@]([C@@H]2OC(=O)C)(C(=O)OC)O)N(C5=C4C=CC(=C5)OC)C"
   },
   {
     "id": "iboga",
@@ -52,7 +54,12 @@ const naturalAtlasNodes = [
     "cid": 5458190,
     "image": "assets/natural-products/compound-iboga.png",
     "description": "Representative of the iboga group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5458190"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5458190",
+    "recordFile": "assets/natural-products/records/compound-iboga.json",
+    "formula": "C21H24N2O2",
+    "molecularWeight": "336.4",
+    "inchiKey": "CMKFQVZJOWHHDV-NQZBTDCJSA-N",
+    "smiles": "CCC1=C[C@H]2C[C@]3([C@@H]1N(C2)CCC4=C3NC5=CC=CC=C45)C(=O)OC"
   },
   {
     "id": "sarpagine",
@@ -73,7 +80,12 @@ const naturalAtlasNodes = [
     "cid": 11266327,
     "image": "assets/natural-products/compound-sarpagine.png",
     "description": "Representative of the sarpagine group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11266327"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11266327",
+    "recordFile": "assets/natural-products/records/compound-sarpagine.json",
+    "formula": "C19H20N2O",
+    "molecularWeight": "292.4",
+    "inchiKey": "MHASSCPGKAMILD-VICVVEARSA-N",
+    "smiles": "C/C=C\\1/CN2[C@H]3C[C@@H]1[C@H]([C@@H]2CC4=C3NC5=CC=CC=C45)C=O"
   },
   {
     "id": "terpenoids",
@@ -103,7 +115,12 @@ const naturalAtlasNodes = [
     "cid": 36314,
     "image": "assets/natural-products/compound-taxane.png",
     "description": "Representative of the taxane group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/36314"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/36314",
+    "recordFile": "assets/natural-products/records/compound-taxane.json",
+    "formula": "C47H51NO14",
+    "molecularWeight": "853.9",
+    "inchiKey": "RCINICONZNJXQF-MZXODVADSA-N",
+    "smiles": "CC1=C2[C@H](C(=O)[C@@]3([C@H](C[C@@H]4[C@]([C@H]3[C@@H]([C@@](C2(C)C)(C[C@@H]1OC(=O)[C@@H]([C@H](C5=CC=CC=C5)NC(=O)C6=CC=CC=C6)O)O)OC(=O)C7=CC=CC=C7)(CO4)OC(=O)C)O)C)OC(=O)C"
   },
   {
     "id": "steroid",
@@ -124,7 +141,12 @@ const naturalAtlasNodes = [
     "cid": 5997,
     "image": "assets/natural-products/compound-steroid.png",
     "description": "Representative of the steroid group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5997"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5997",
+    "recordFile": "assets/natural-products/records/compound-steroid.json",
+    "formula": "C27H46O",
+    "molecularWeight": "386.7",
+    "inchiKey": "HVYWMOMLDIMFJA-DPAQBDIFSA-N",
+    "smiles": "C[C@H](CCCC(C)C)[C@H]1CC[C@@H]2[C@@]1(CC[C@H]3[C@H]2CC=C4[C@@]3(CC[C@@H](C4)O)C)C"
   },
   {
     "id": "polyketides",
@@ -154,7 +176,12 @@ const naturalAtlasNodes = [
     "cid": 12560,
     "image": "assets/natural-products/compound-macrolide.png",
     "description": "Representative of the macrolide group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/12560"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/12560",
+    "recordFile": "assets/natural-products/records/compound-macrolide.json",
+    "formula": "C37H67NO13",
+    "molecularWeight": "733.9",
+    "inchiKey": "ULGZDMOVFRHVEP-RWJQBGPGSA-N",
+    "smiles": "CC[C@@H]1[C@@]([C@@H]([C@H](C(=O)[C@@H](C[C@@]([C@@H]([C@H]([C@@H]([C@H](C(=O)O1)C)O[C@H]2C[C@@]([C@H]([C@@H](O2)C)O)(C)OC)C)O[C@H]3[C@@H]([C@H](C[C@H](O3)C)N(C)C)O)(C)O)C)C)O)(C)O"
   },
   {
     "id": "tetracycline",
@@ -175,7 +202,12 @@ const naturalAtlasNodes = [
     "cid": 54675776,
     "image": "assets/natural-products/compound-tetracycline.png",
     "description": "Representative of the tetracycline group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54675776"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/54675776",
+    "recordFile": "assets/natural-products/records/compound-tetracycline.json",
+    "formula": "C22H24N2O8",
+    "molecularWeight": "444.4",
+    "inchiKey": "NWXMGUDVXFXRIG-WESIUVDSSA-N",
+    "smiles": "C[C@@]1([C@H]2C[C@H]3[C@@H](C(=O)C(=C([C@]3(C(=O)C2=C(C4=C1C=CC=C4O)O)O)O)C(=O)N)N(C)C)O"
   },
   {
     "id": "phenolics",
@@ -205,7 +237,12 @@ const naturalAtlasNodes = [
     "cid": 5280343,
     "image": "assets/natural-products/compound-flavonoid.png",
     "description": "Representative of the flavonoid group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5280343"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5280343",
+    "recordFile": "assets/natural-products/records/compound-flavonoid.json",
+    "formula": "C15H10O7",
+    "molecularWeight": "302.23",
+    "inchiKey": "REFJWTPEDVJJIY-UHFFFAOYSA-N",
+    "smiles": "C1=CC(=C(C=C1C2=C(C(=O)C3=C(C=C(C=C3O2)O)O)O)O)O"
   },
   {
     "id": "stilbene",
@@ -226,7 +263,12 @@ const naturalAtlasNodes = [
     "cid": 445154,
     "image": "assets/natural-products/compound-stilbene.png",
     "description": "Representative of the stilbene group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/445154"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/445154",
+    "recordFile": "assets/natural-products/records/compound-stilbene.json",
+    "formula": "C14H12O3",
+    "molecularWeight": "228.24",
+    "inchiKey": "LUKBXSAWLPMMSZ-OWOJBTEDSA-N",
+    "smiles": "C1=CC(=CC=C1/C=C/C2=CC(=CC(=C2)O)O)O"
   },
   {
     "id": "peptides",
@@ -256,7 +298,12 @@ const naturalAtlasNodes = [
     "cid": 5284373,
     "image": "assets/natural-products/compound-cyclic-peptide.png",
     "description": "Representative of the cyclic peptide group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5284373"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5284373",
+    "recordFile": "assets/natural-products/records/compound-cyclic-peptide.json",
+    "formula": "C62H111N11O12",
+    "molecularWeight": "1202.6",
+    "inchiKey": "PMATZTZNYRCHOR-CGLBZJNRSA-N",
+    "smiles": "CC[C@H]1C(=O)N(CC(=O)N([C@H](C(=O)N[C@H](C(=O)N([C@H](C(=O)N[C@H](C(=O)N[C@@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N([C@H](C(=O)N1)[C@@H]([C@H](C)C/C=C/C)O)C)C(C)C)C)CC(C)C)C)CC(C)C)C)C)C)CC(C)C)C)C(C)C)CC(C)C)C)C"
   },
   {
     "id": "linear-peptide",
@@ -277,7 +324,12 @@ const naturalAtlasNodes = [
     "cid": 124886,
     "image": "assets/natural-products/compound-linear-peptide.png",
     "description": "Representative of the linear peptide group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/124886"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/124886",
+    "recordFile": "assets/natural-products/records/compound-linear-peptide.json",
+    "formula": "C10H17N3O6S",
+    "molecularWeight": "307.33",
+    "inchiKey": "RWSXRVCMGQZWBV-WDSKDSINSA-N",
+    "smiles": "C(CC(=O)N[C@@H](CS)C(=O)NCC(=O)O)[C@@H](C(=O)O)N"
   },
   {
     "id": "carbohydrates",
@@ -307,7 +359,12 @@ const naturalAtlasNodes = [
     "cid": 5793,
     "image": "assets/natural-products/compound-monosaccharide.png",
     "description": "Representative of the monosaccharide group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5793"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5793",
+    "recordFile": "assets/natural-products/records/compound-monosaccharide.json",
+    "formula": "C6H12O6",
+    "molecularWeight": "180.16",
+    "inchiKey": "WQZGKKKJIJFFOK-GASJEMHNSA-N",
+    "smiles": "C([C@@H]1[C@H]([C@@H]([C@H](C(O1)O)O)O)O)O"
   },
   {
     "id": "disaccharide",
@@ -328,6 +385,11 @@ const naturalAtlasNodes = [
     "cid": 5988,
     "image": "assets/natural-products/compound-disaccharide.png",
     "description": "Representative of the disaccharide group.",
-    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5988"
+    "source": "https://pubchem.ncbi.nlm.nih.gov/compound/5988",
+    "recordFile": "assets/natural-products/records/compound-disaccharide.json",
+    "formula": "C12H22O11",
+    "molecularWeight": "342.30",
+    "inchiKey": "CZMRCDWAGMRECN-UGDNZRGBSA-N",
+    "smiles": "C([C@@H]1[C@H]([C@@H]([C@H]([C@H](O1)O[C@]2([C@H]([C@@H]([C@H](O2)CO)O)O)CO)O)O)O)O"
   }
 ];

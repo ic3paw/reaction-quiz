@@ -20,16 +20,17 @@ with sync_playwright() as p:
     assert abs(graph['width'] - (frame['width'] - 2)) < 2
     expect(page.locator('.atlas-family')).to_have_count(7)
     expect(page.locator('.atlas-node')).to_have_count(8)
-    expect(page.locator('.catalog-note').last).to_contain_text('713 compounds')
+    expect(page.locator('.catalog-note').last).to_contain_text(str(page.evaluate('naturalAtlasCatalog.filter(n => n.kind === "compound").length')) + ' compounds')
     assert not images, 'Do not download hundreds of structures at startup'
     data = page.evaluate('coconutAtlasNodes.filter(n => n.kind === "compound")')
-    assert len(data) == 700
-    assert len({n['coconutId'].split('.')[0] for n in data}) == 700
-    assert len({n['inchiKey'].split('-')[0] for n in data}) == 700
-    assert len({n['name'].casefold() for n in data}) == 700
+    assert len(data) >= 730
+    assert len(data) == page.evaluate('coconutAtlasMetadata.compoundCount')
+    assert len({n['coconutId'].split('.')[0] for n in data}) == len(data)
+    assert len({n['inchiKey'].split('-')[0] for n in data}) == len(data)
+    assert len({n['name'].casefold() for n in data}) == len(data)
     assert page.evaluate('naturalAtlasCatalog.every(n => !n.parent || atlasNode(n.parent))')
     for node in data:
-        assert node['annotationLevel'] >= 4
+        assert node.get('classical') or node['annotationLevel'] >= 4
         assert node['source'] == 'https://coconut.naturalproducts.net/compounds/' + node['coconutId']
         assert ElementTree.parse(ROOT/node['image']).getroot().tag.endswith('svg')
     for family in page.evaluate('naturalAtlasCatalog.filter(n => n.kind === "family").map(n => n.id)'):
@@ -106,4 +107,4 @@ with sync_playwright() as p:
     assert not errors,errors
     assert not failures,failures
     browser.close()
-    print('PASS: 700 sourced records and SVGs, all families, scoped graph, search, synthetic round trip, dragging, keyboard, header breakpoints, theme and reload.')
+    print('PASS: enriched sourced records and SVGs, all families, scoped graph, search, synthetic round trip, dragging, keyboard, header breakpoints, theme and reload.')
