@@ -1,5 +1,15 @@
+@font-face {
+  font-family: "Harding";
+  src: url("fonts/harding-text-regular.woff2") format("woff2"),
+       url("fonts/harding-text-regular.woff") format("woff");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  font-family: Arial, Helvetica, sans-serif;
+  --font-family: "Harding", "Harding Text", Georgia, "Times New Roman", serif;
+  font-family: var(--font-family);
   color-scheme: light;
   color: var(--text);
   background: var(--surface);
@@ -16,7 +26,8 @@
   --correct-bg: #f2f7f1;
   --accent-fill: #800000;
   --on-accent: #fff;
-  font-synthesis: none;
+  /* The supplied Harding font contains only the regular face. */
+  font-synthesis: weight style;
   --muted: #686868;
   --line: #dedede;
   --accent: #800000;
@@ -46,7 +57,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; font-size: 16px; line-height: 1.5; }
-button, input, select { font: inherit; color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
 input::placeholder { color: var(--muted); opacity: 1; }
 button { cursor: pointer; }
 button, a { touch-action: manipulation; }
@@ -131,7 +142,7 @@ h3 { font-size: 17px; line-height: 1.4; }
 .stat-value { font-size: 29px; font-weight: 700; letter-spacing: -.8px; line-height: 1.3; }
 .stat-value small { font-size: 14px; color: var(--muted); font-weight: 400; letter-spacing: 0; margin-left: 4px; }
 .stat-label { margin-top: 5px; font-size: 13px; color: var(--muted); }
-footer { max-width: 1136px; margin: 68px auto 0; padding: 20px 32px 30px; display: flex; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--subtle); }
+footer { max-width: 1136px; margin: 68px auto 0; padding: 20px 32px 30px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--subtle); }
 .search-row { display: flex; gap: 12px; margin-bottom: 23px; }
 .search-box { flex: 1; }
 .search-box input, select { width: 100%; padding: 11px 12px; border: 1px solid var(--input-line); background: var(--surface); border-radius: 2px; color: var(--text); font-size: 14px; }
@@ -307,12 +318,12 @@ dialog::backdrop { background: #0005; }
 }
 
 .book-filter { display: flex; flex-direction: column; gap: 8px; font-weight: 700; margin-bottom: 8px; }
-.book-filter select { width: 100%; min-width: 0; padding: 9px 6px; border: 1px solid var(--input-line); border-radius: 6px; background: var(--surface); color: var(--text); font: 14px Arial, sans-serif; }
+.book-filter select { width: 100%; min-width: 0; padding: 9px 6px; border: 1px solid var(--input-line); border-radius: 6px; background: var(--surface); color: var(--text); font: 14px var(--font-family); }
 
 #reaction-dialog, #reagent-dialog { overflow: hidden; }
 .detail-browser { display: grid; grid-template-rows: minmax(0, 1fr); max-height: calc(90vh - 2px); grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 4px; padding: 0 8px; }
 .detail-browser .dialog-inner { min-width: 0; min-height: 0; overflow-y: auto; padding: 30px 12px; }
-.detail-arrow { display: flex; align-items: center; justify-content: center; padding: 0; align-self: center; width: 44px; height: 48px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--surface); color: var(--accent); font: 32px Arial, sans-serif; cursor: pointer; }
+.detail-arrow { display: flex; align-items: center; justify-content: center; padding: 0; align-self: center; width: 44px; height: 48px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--surface); color: var(--accent); font: 32px var(--font-family); cursor: pointer; }
 .detail-arrow:hover:not(:disabled) { background: var(--accent-light); border-color: var(--accent); }
 .detail-arrow:disabled { color: var(--muted); cursor: default; }
 #reaction-title, #reagent-title { overflow-wrap: anywhere; }
