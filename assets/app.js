@@ -160,11 +160,26 @@ function syncCategories() {
 }
 
 function dashboard() {
-  main.innerHTML = heading('Named reactions') + `
-    ${selectedReactions().length ? '' : '<p class="intro">Select at least one category to start.</p>'}
-    <div class="actions"><button class="button primary" data-start="selected" ${selectedReactions().length ? '' : 'disabled'}>Quiz all selected</button><button class="button secondary" data-flashcards="selected" ${selectedReactions().length ? '' : 'disabled'}>Study flashcards</button></div>
-    <p class="catalog-note">${selectedReactions().length} reactions selected.</p>
-    <section class="home-section"><div class="section-heading"><h2>All-time progress</h2><a class="text-button" href="#statistics">View statistics</a></div>${statsMarkup()}</section>`;
+  const totals = [
+    {label: 'Named reactions', count: reactions.length, href: '#library'},
+    {label: 'Reagents', count: reagentCatalog.length, href: '#reagents'},
+    {label: 'Protecting groups', count: protectingGroupCatalog.entries.filter(entry => entry.kind === 'group').length, href: '#protecting'},
+    {label: 'Natural products', count: naturalAtlasCatalog.filter(entry => entry.kind === 'compound').length, href: '#natural-products'},
+  ];
+  const updateList = updates => `<ol class="update-list">${updates.map(update => `<li><time datetime="${escapeHTML(update.date)}">${escapeHTML(update.date)}</time><p>${escapeHTML(update.message)}</p></li>`).join('')}</ol>`;
+  main.innerHTML = heading('In the collection') + `
+    <div class="catalog-totals" aria-label="Catalog totals">${totals.map(total => `
+      <a class="catalog-total" href="${total.href}"><strong>${total.count.toLocaleString('en-US')}</strong><span>${total.label}</span></a>`).join('')}
+    </div>
+    <section class="home-section" aria-labelledby="updates-heading">
+      <h2 id="updates-heading">What's new</h2>
+      ${updateList(siteUpdates.slice(0, 8))}
+      ${siteUpdates.length > 8 ? `<details class="older-updates"><summary>All earlier updates (${siteUpdates.length - 8})</summary>${updateList(siteUpdates.slice(8))}</details>` : ''}
+    </section>
+    <section class="home-section home-contact" aria-labelledby="contact-heading">
+      <h2 id="contact-heading">Questions?</h2>
+      <p>Contact me <strong>@icepaw.</strong> on Discord.</p>
+    </section>`;
 }
 
 function filteredReactions(saved = page === 'saved') {
@@ -473,8 +488,8 @@ function render() {
   atlasCleanup?.();
   page = location.hash.slice(1) || 'dashboard';
   if (!['dashboard','library','reagents','protecting','natural-products','practice','statistics','saved','flashcards','account'].includes(page)) page = 'dashboard';
-  document.querySelector('.category-sidebar').hidden = ['reagents', 'protecting', 'natural-products', 'account'].includes(page);
-  document.querySelector('.content-layout').classList.toggle('reagents-layout', ['reagents', 'protecting', 'natural-products', 'account'].includes(page));
+  document.querySelector('.category-sidebar').hidden = ['dashboard', 'reagents', 'protecting', 'natural-products', 'account'].includes(page);
+  document.querySelector('.content-layout').classList.toggle('reagents-layout', ['dashboard', 'reagents', 'protecting', 'natural-products', 'account'].includes(page));
   document.querySelectorAll('[data-page]').forEach(a => {
     a.classList.toggle('active', a.dataset.page === page);
     if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
