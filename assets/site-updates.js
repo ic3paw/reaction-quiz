@@ -5,6 +5,10 @@
 const siteUpdates = [
   {
     "date": "2026-12-17",
+    "message": "Restored Arial, simplified the home page counts, and added a questions / suggestions contact heading."
+  },
+  {
+    "date": "2026-12-17",
     "message": "New home page with catalog totals, update history, and Discord contact."
   },
   {

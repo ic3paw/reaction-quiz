@@ -161,23 +161,23 @@ function syncCategories() {
 
 function dashboard() {
   const totals = [
-    {label: 'Named reactions', count: reactions.length, href: '#library'},
-    {label: 'Reagents', count: reagentCatalog.length, href: '#reagents'},
-    {label: 'Protecting groups', count: protectingGroupCatalog.entries.filter(entry => entry.kind === 'group').length, href: '#protecting'},
-    {label: 'Natural products', count: naturalAtlasCatalog.filter(entry => entry.kind === 'compound').length, href: '#natural-products'},
+    {label: 'Named reactions', count: reactions.length},
+    {label: 'Reagents', count: reagentCatalog.length},
+    {label: 'Protecting groups', count: protectingGroupCatalog.entries.filter(entry => entry.kind === 'group').length},
+    {label: 'Natural products', count: naturalAtlasCatalog.filter(entry => entry.kind === 'compound').length},
   ];
   const updateList = updates => `<ol class="update-list">${updates.map(update => `<li><time datetime="${escapeHTML(update.date)}">${escapeHTML(update.date)}</time><p>${escapeHTML(update.message)}</p></li>`).join('')}</ol>`;
-  main.innerHTML = heading('In the collection') + `
-    <div class="catalog-totals" aria-label="Catalog totals">${totals.map(total => `
-      <a class="catalog-total" href="${total.href}"><strong>${total.count.toLocaleString('en-US')}</strong><span>${total.label}</span></a>`).join('')}
-    </div>
+  main.innerHTML = heading('Home') + `
+    <dl class="catalog-totals" aria-label="Catalog totals">${totals.map(total => `
+      <div><dt>${total.label}:</dt><dd>${total.count.toLocaleString('en-US')}</dd></div>`).join('')}
+    </dl>
     <section class="home-section" aria-labelledby="updates-heading">
       <h2 id="updates-heading">What's new</h2>
       ${updateList(siteUpdates.slice(0, 8))}
       ${siteUpdates.length > 8 ? `<details class="older-updates"><summary>All earlier updates (${siteUpdates.length - 8})</summary>${updateList(siteUpdates.slice(8))}</details>` : ''}
     </section>
     <section class="home-section home-contact" aria-labelledby="contact-heading">
-      <h2 id="contact-heading">Questions?</h2>
+      <h2 id="contact-heading">Questions / Suggestions</h2>
       <p>Contact me <strong>@icepaw.</strong> on Discord.</p>
     </section>`;
 }

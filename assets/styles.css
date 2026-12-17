@@ -1,14 +1,5 @@
-@font-face {
-  font-family: "Harding";
-  src: url("fonts/harding-text-regular.woff2") format("woff2"),
-       url("fonts/harding-text-regular.woff") format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --font-family: "Harding", "Harding Text", Georgia, "Times New Roman", serif;
+  --font-family: Arial, Helvetica, sans-serif;
   font-family: var(--font-family);
   color-scheme: light;
   color: var(--text);
@@ -26,8 +17,7 @@
   --correct-bg: #f2f7f1;
   --accent-fill: #800000;
   --on-accent: #fff;
-  /* The supplied Harding font contains only the regular face. */
-  font-synthesis: weight style;
+  font-synthesis: none;
   --muted: #686868;
   --line: #dedede;
   --accent: #800000;
@@ -133,10 +123,9 @@ h3 { font-size: 17px; line-height: 1.4; }
 .section-heading h2, .section-heading p { margin: 0; }
 .section-heading p { font-size: 13px; color: var(--muted); }
 .home-section { margin-top: 43px; }
-.catalog-totals { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 32px; }
-.catalog-total { display: flex; flex-direction: column; gap: 8px; padding: 24px 0; border-top: 2px solid var(--accent); }
-.catalog-total strong { font-size: clamp(32px, 4vw, 48px); line-height: 1.2; }
-.catalog-total span { color: var(--text); }
+.catalog-totals { margin: 24px 0 0; }
+.catalog-totals div { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.catalog-totals dd { margin: 0; }
 .update-list { list-style: none; margin: 0; padding: 0; }
 .update-list li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 20px; padding: 16px 0; border-bottom: 1px solid var(--line); }
 .update-list time { color: var(--muted); font-size: 14px; }
@@ -145,7 +134,6 @@ h3 { font-size: 17px; line-height: 1.4; }
 .older-updates summary { cursor: pointer; color: var(--accent); }
 .home-contact { border-top: 1px solid var(--line); padding-top: 28px; }
 @media (max-width: 700px) {
-  .catalog-totals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
   .update-list li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 }
 .category-list { list-style: none; padding: 0; margin: 0; }
